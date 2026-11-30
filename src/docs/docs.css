@@ -171,6 +171,28 @@ pre {
   pointer-events: none;
 }
 .dd-dock > nav { display: flex; pointer-events: auto; max-width: 100%; }
+.dd-dock--center { align-items: center; }
+/* Round glass buttons that sit around a navbar item (the "Actions around an item" example). */
+.dd-orbit {
+  position: absolute; z-index: 3;
+  display: grid; place-items: center;
+  width: 46px; height: 46px; padding: 0;
+  border: 0; border-radius: 50%;
+  color: #1b2d4a;
+  background: rgb(255 255 255 / .55);
+  -webkit-backdrop-filter: blur(14px) saturate(1.7); backdrop-filter: blur(14px) saturate(1.7);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7), 0 6px 18px rgb(10 25 50 / .18);
+  cursor: pointer;
+}
+.dd-orbit svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dd-orbit::after {
+  content: attr(data-hint);
+  position: absolute; left: calc(100% + 8px);
+  padding: 3px 8px; border-radius: 99px;
+  font: 600 .72rem/1.3 system-ui, sans-serif; white-space: nowrap;
+  color: #1b2d4a; background: rgb(255 255 255 / .7);
+}
+.dd-orbit:focus-visible { outline: 2px solid #2152a5; outline-offset: 3px; }
 .dd-stage nav[data-lg-navbar-position] { position: absolute; --lg-nav-offset: 14px; }
 .dd-stage nav svg, .dd-site-bar svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .dd-stage nav { --lg-nav-muted: #22344f; }

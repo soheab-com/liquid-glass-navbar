@@ -47,6 +47,10 @@ import * as structure from './examples/structure.js';
 import structureSource from './examples/structure.ts?raw';
 import * as swipe from './examples/swipe.js';
 import swipeSource from './examples/swipe.ts?raw';
+import * as itemActions from './examples/item-actions.js';
+import itemActionsSource from './examples/item-actions.ts?raw';
+import * as itemSwipe from './examples/item-swipe.js';
+import itemSwipeSource from './examples/item-swipe.ts?raw';
 import * as visibility from './examples/visibility.js';
 import visibilitySource from './examples/visibility.ts?raw';
 
@@ -178,7 +182,7 @@ interface Demo {
   state: State;
   controls?: readonly Control[];
   /** Stage look and behaviour. `width` adds a width slider (percent of the card). */
-  stage?: { height?: number; backdrop?: 'photo' | 'aurora' | 'plain' | 'stories'; width?: boolean; scroll?: string };
+  stage?: { height?: number; backdrop?: 'photo' | 'aurora' | 'plain' | 'stories'; width?: boolean; scroll?: string; center?: boolean };
   html: (state: State) => string;
   example: { run: Example<never> };
   source: string;
@@ -244,7 +248,7 @@ function mountDemo(host: HTMLElement, demo: Demo, id: string): () => void {
       stage.append(scroller);
     }
     const dock = document.createElement('div');
-    dock.className = 'dd-dock';
+    dock.className = demo.stage?.center ? 'dd-dock dd-dock--center' : 'dd-dock';
     const holder = document.createElement('template');
     holder.innerHTML = demo.html(state);
     const nav = holder.content.firstElementChild;
@@ -440,6 +444,23 @@ const demos: Record<string, Demo> = {
     stage: { height: 200 },
     html: () => navHtml([basic(), [search()]]),
     example: swipe, source: swipeSource,
+  },
+  itemSwipe: {
+    state: { position: 'bottom' },
+    controls: [{ key: 'position', label: 'Position', type: 'select', options: [['bottom', 'Bottom'], ['top', 'Top']] }],
+    stage: { height: 320, backdrop: 'stories', scroll: stories },
+    html: () => navHtml([basic().slice(0, 3), [tab('Bottom', 'arrow-down', { ...action, 'data-navbar-item-swipe': true })]]),
+    example: itemSwipe, source: itemSwipeSource,
+  },
+  itemActions: {
+    state: { show: 'swipe', indicator: true, directions: 'up down', bounce: 0.6 },
+    controls: [
+      { key: 'show', label: 'Show the buttons', type: 'select', options: [['swipe', 'Only while swiping'], ['always', 'Always']] },
+      { key: 'indicator', label: 'Arrow while swiping', type: 'check' },
+    ],
+    stage: { height: 320, backdrop: 'aurora', center: true },
+    html: (state) => navHtml([[tab('Home', 'home', current), tab('Schedule', 'calendar'), tab('New', 'plus', { ...action, 'aria-label': 'New', 'data-navbar-item-swipe': String(state.directions) }), tab('Map', 'map'), tab('Saved', 'heart')]]),
+    example: itemActions, source: itemActionsSource,
   },
   reorder: {
     state: { editing: false },

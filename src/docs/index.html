@@ -147,6 +147,21 @@
 });</code></pre>
       <p><code>delay</code> is in milliseconds and defaults to zero. Use the same <code>group</code> on related bars for cross-bar swipes. Set <code>swipe: false</code> for pointer hover only, or mark an item or section with <code>data-navbar-no-hover</code>. Button tabs can provide <code>onPreview(item)</code> and <code>onPreviewEnd()</code> to control their own destinations.</p>
       <div data-demo="swipe"></div>
+      <h3 id="item-swipe">Swipe on an item</h3>
+      <p>An item can answer a swipe of its own. Mark it with <code>data-navbar-item-swipe</code> and handle <code>onItemSwipe(item, direction)</code>. With no value, a swipe that starts on the item and goes across the bar reports <code>'up'</code> or <code>'down'</code> in a top or bottom bar, and <code>'left'</code> or <code>'right'</code> in a side bar, while sliding along the bar still drags the lens, so both gestures work from the same item. To choose directions, list them: <code>data-navbar-item-swipe="up"</code>, or <code>"left right"</code> for sideways swipes in a bottom bar. A direction along the bar replaces lens dragging from that item. The navbar only reports the direction; your app decides what it does.</p>
+      <p>A swipe counts once it travels 30 pixels and at least one and a half times as far in its direction as sideways, however slowly. A shorter, diagonal or cancelled movement reports nothing. Change these with <code>itemSwipe: { distance, ratio, duration, delay }</code>: <code>duration</code> (default 0, no limit) accepts only swipes quicker than that many milliseconds, and <code>delay</code> (default 0) is how long the finger must rest on the item before it moves. The click that follows a swipe is swallowed, so the item fires once. Taps, Enter, Space and releasing the lens on the item work as on any other item.</p>
+      <p>The page can't scroll from a touch that starts on a marked item, since that finger is the swipe. Everywhere else on the bar, scrolling works as usual.</p>
+      <p>In the example, the last item jumps through the feed. Swipe up on it for the top and down for the bottom. A tap, or dragging the lens onto it and letting go, does what it shows, without changing the selected tab.</p>
+      <pre data-lang="html"><code>&lt;button type="button" data-navbar-action data-navbar-item-swipe aria-label="Go to the bottom"&gt;
+  &lt;svg data-navbar-icon …&gt;&lt;/svg&gt;
+  &lt;span data-navbar-label&gt;Bottom&lt;/span&gt;
+&lt;/button&gt;</code></pre>
+      <div data-demo="itemSwipe"></div>
+      <h3 id="item-swipe-actions">Actions around an item</h3>
+      <p>The same callbacks can drive actions placed around an item. New has a round button above it and one below. Swipe up on New to take a photo, or down to write a note. By default the buttons are hidden: while you swipe, <code>onItemSwipeProgress</code> grows the button on that side with your finger, it reaches full size once letting go would count, and on release it fires and shrinks away. Choose <em>Always shown</em> to keep them in place instead. Tapping New, or pressing Enter on it, shows both so they can be tapped or reached with the keyboard. The example keeps the buttons in place with <code>onResize</code> and moves them with the package's <code>createSpring</code>.</p>
+      <h3 id="item-swipe-progress">Showing a swipe in progress</h3>
+      <p><code>onItemSwipeProgress(item, progress)</code> is called as a swipe on a marked item moves. <code>progress</code> has the <code>direction</code>, the <code>distance</code> travelled across the bar, <code>progress</code> from 0 to 1 toward the distance a swipe needs, and <code>ready</code>, which is true when letting go now would call <code>onItemSwipe</code>. It is called with <code>null</code> when the finger lifts or the swipe is cancelled. For a built-in guide, set <code>itemSwipe: { indicator: true }</code>: an arrow points from the item in the swipe's direction, grows with it, and turns solid once the swipe would count. It uses the bar's accent color, <code>--lg-nav-icon-accent</code> or <code>--lg-nav-accent</code>.</p>
+      <div data-demo="itemActions"></div>
     </section>
 
     <section id="reordering">
@@ -268,6 +283,9 @@
           <tr><td><code>magnify</code></td><td><code>boolean | NavbarMagnifyOptions</code></td><td>Dock-style magnification. Defaults: 1.4, 10px, 110px.</td></tr>
           <tr><td><code>onSelect(item)</code></td><td>callback</td><td>A tab was picked.</td></tr>
           <tr><td><code>onAction(item)</code></td><td>callback</td><td>An action was picked.</td></tr>
+          <tr><td><code>itemSwipe</code></td><td><code>NavbarItemSwipeOptions</code></td><td>When an item swipe counts: <code>distance</code> (30px), <code>ratio</code> (1.5), <code>duration</code> (no limit) and <code>delay</code> (0ms). <code>indicator: true</code> draws an arrow while swiping.</td></tr>
+          <tr><td><code>onItemSwipeProgress(item, progress)</code></td><td>callback</td><td>A swipe on a marked item moved: <code>{ direction, distance, progress, ready }</code>, then <code>null</code> when it ends. See <a href="#item-swipe-progress">Showing a swipe in progress</a>.</td></tr>
+          <tr><td><code>onItemSwipe(item, direction)</code></td><td>callback</td><td>A swipe started on an item marked <code>data-navbar-item-swipe</code>. See <a href="#item-swipe">Swipe on an item</a>.</td></tr>
           <tr><td><code>onReorder(order, section)</code></td><td>callback</td><td>Tabs were reordered.</td></tr>
           <tr><td><code>onOverflowChange(items)</code></td><td>callback</td><td>Items moved between the bar and More.</td></tr>
           <tr><td><code>onCompactChange(compact)</code></td><td>callback</td><td>The bar compacted or expanded.</td></tr>
@@ -351,6 +369,7 @@
           <tr><td><code>data-navbar-section</code></td><td>group</td><td>A separate pill.</td></tr>
           <tr><td><code>data-navbar-hide-icon</code>, <code>data-navbar-hide-label</code></td><td>item</td><td>Hide the icon or label.</td></tr>
           <tr><td><code>data-navbar-no-swipe</code></td><td>item or section</td><td>Leave it out of swipes.</td></tr>
+          <tr><td><code>data-navbar-item-swipe</code>, <code>data-navbar-item-swipe="up"</code></td><td>item</td><td>Report swipes that start on it to <code>onItemSwipe</code>: across the bar with no value, or the listed directions (<code>"up"</code>, <code>"left right"</code>, …).</td></tr>
           <tr><td><code>data-navbar-row="n"</code></td><td>item or section</td><td>Put it on row <em>n</em>.</td></tr>
           <tr><td><code>data-navbar-overflow="never"</code></td><td>item</td><td>Never move it into More.</td></tr>
           <tr><td><code>data-navbar-backdrop="dark busy"</code></td><td>page content</td><td>What the content behind the bar looks like.</td></tr>
