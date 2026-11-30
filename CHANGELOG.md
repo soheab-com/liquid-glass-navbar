@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
 ### Added
 
 - Items marked `data-navbar-item-swipe` report swipes that start on them to `onItemSwipe(item, direction)`: up and down in a top or bottom bar, left and right in a side bar. Listing directions (`"up"`, `"left right"`) reports just those; a direction along the bar replaces lens dragging from that item. Otherwise sliding along the bar from such an item still drags the lens. A swipe needs 30 pixels across the bar and a clear direction; the click after it is swallowed, and taps, the keyboard and lens releases on the item work as before.
@@ -305,7 +307,8 @@ All new behavior is opt-in; the single-row bar is unchanged by default.
 - Colors come from CSS variables (`--lg-nav-accent`, `--lg-nav-muted`, `--lg-nav-surface` and friends), with light and dark looks in the examples.
 - Respects Reduce Motion and Reduce Transparency.
 
-[Unreleased]: https://github.com/soheab-com/liquid-glass-navbar/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/soheab-com/liquid-glass-navbar/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/soheab-com/liquid-glass-navbar/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/soheab-com/liquid-glass-navbar/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/soheab-com/liquid-glass-navbar/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/soheab-com/liquid-glass-navbar/compare/v0.12.0...v1.0.0
