@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Items marked `data-navbar-item-swipe` report swipes that start on them to `onItemSwipe(item, direction)`: up and down in a top or bottom bar, left and right in a side bar. Listing directions (`"up"`, `"left right"`) reports just those; a direction along the bar replaces lens dragging from that item. Otherwise sliding along the bar from such an item still drags the lens. A swipe needs 30 pixels across the bar and a clear direction; the click after it is swallowed, and taps, the keyboard and lens releases on the item work as before.
+- `itemSwipe: { distance, ratio, duration, delay }` tunes when an item swipe counts. The defaults (30 px, 1.5, no time limit, no delay) accept any ordinary swipe.
+- `onItemSwipeProgress(item, progress)` reports an item swipe while it moves (direction, distance, progress and whether letting go would count), then `null` when it ends. `itemSwipe.indicator` draws an arrow from the item that grows with the swipe and turns solid once it would count.
+
 ## [1.0.2] - 2026-11-28
 
 ### Fixed

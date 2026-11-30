@@ -88,4 +88,34 @@ mount('compact', ['Read', 'Saved', 'Browse'], {
   scrollCompact: { source: () => document.querySelector<HTMLElement>('#compact .feed') },
   contrast: { adaptiveTint: true },
 });
+// Top/Bottom: tapping follows what the item shows; a swipe that starts on it picks the edge by direction.
+const jumpFeed = document.querySelector<HTMLElement>('#jump .feed')!;
+const edge = (): 'top' | 'bottom' => (jumpFeed.scrollTop < jumpFeed.clientHeight / 2 ? 'bottom' : 'top');
+const jumpTo = (to: 'top' | 'bottom') => {
+  jumpFeed.scrollTo({ top: to === 'top' ? 0 : jumpFeed.scrollHeight, behavior: 'smooth' });
+  status.value = `jump: to the ${to}`;
+};
+mount(
+  'jump',
+  [],
+  {
+    onAction: () => jumpTo(edge()),
+    onItemSwipe: (_, direction) => jumpTo(direction === 'up' ? 'top' : 'bottom'),
+  },
+  (nav) => {
+    nav.append(
+      button('Read'),
+      button('Saved'),
+      button('Bottom', { 'data-navbar-action': '', 'data-navbar-item-swipe': '' }),
+    );
+  },
+);
+jumpFeed.addEventListener(
+  'scroll',
+  () => {
+    const label = document.querySelector('#jump [data-navbar-item-swipe] [data-navbar-label]');
+    if (label) label.textContent = edge() === 'top' ? 'Top' : 'Bottom';
+  },
+  { passive: true },
+);
 (window as unknown as { bars: typeof bars }).bars = bars;

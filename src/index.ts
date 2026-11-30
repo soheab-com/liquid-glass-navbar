@@ -25,6 +25,8 @@ export type {
   NavbarContextLook,
   NavbarContextPlacement,
   NavbarItem,
+  NavbarItemSwipeOptions,
+  NavbarItemSwipeProgress,
   NavbarLayout,
   NavbarLensOptions,
   NavbarLensScale,
@@ -36,6 +38,7 @@ export type {
   NavbarOverflowTrigger,
   NavbarPosition,
   NavbarSize,
+  NavbarSwipeDirection,
   NavbarUpdateOptions,
   NavbarVisibleLimit,
 } from './types.js';

@@ -312,6 +312,43 @@
 .lg-navbar--enabled.lg-navbar--free { touch-action: none; }
 /* A paired hover bar can also receive a swipe along the cross axis. */
 .lg-navbar--enabled.lg-navbar--hover-group :is(button, a[href]) { touch-action: none; }
+/* An item with its own swipe keeps the page from scrolling when the swipe starts on it. */
+.lg-navbar--enabled [data-navbar-item-swipe] { touch-action: none; }
+/* itemSwipe.indicator: a line with an arrowhead from the item toward the swipe, drawn pointing up and rotated. */
+.lg-navbar__swipe-hint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 3px;
+  height: var(--_lg-hint-length, 10px);
+  margin-left: -1.5px;
+  border-radius: 2px;
+  color: var(--lg-nav-icon-accent, var(--lg-nav-accent, #2152a5));
+  background: currentColor;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  transform: translate(var(--_lg-hint-x, 0), calc(var(--_lg-hint-y, 0) - 100%)) rotate(var(--_lg-hint-angle, 0deg));
+  /* A thin light halo keeps it visible over dark or busy backdrops. */
+  filter: drop-shadow(0 0 1.5px rgb(255 255 255 / .85));
+  transition: opacity .2s;
+}
+.lg-navbar__swipe-hint::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 3px 0 0 3px;
+  border-radius: 2px 0 0;
+  transform: translate(-50%, 1px) rotate(45deg);
+}
+.lg-navbar__swipe-hint--on { opacity: .4; transition-duration: .08s; }
+.lg-navbar__swipe-hint--ready { opacity: 1; }
+@media (forced-colors: active) { .lg-navbar__swipe-hint { color: CanvasText; } }
 .lg-navbar--lens-away .lg-navbar__lens { visibility: hidden; }
 
 /* More */

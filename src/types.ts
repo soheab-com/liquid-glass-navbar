@@ -143,10 +143,56 @@ export interface NavbarLensOptions {
   dragScale?: NavbarLensScale;
 }
 
+/** The direction of a swipe that starts on an item marked `data-navbar-item-swipe`. */
+export type NavbarSwipeDirection = 'up' | 'down' | 'left' | 'right';
+
+/** When a swipe on an item marked `data-navbar-item-swipe` counts. The defaults suit a quick, ordinary flick. */
+export interface NavbarItemSwipeOptions {
+  /** How far the finger must travel across the bar, in px. Default 30. */
+  distance?: number;
+  /** How many times further across the bar than along it, so diagonals don't count. Default 1.5. */
+  ratio?: number;
+  /** The longest the swipe may take, from when it starts moving to release, in ms. Default 0: no limit. Set it to only accept quick flicks. */
+  duration?: number;
+  /** How long the finger must rest on the item before it starts moving, in ms. Default 0: no wait. */
+  delay?: number;
+  /**
+   * Draw an arrow from the item in the swipe's direction while the finger moves. It grows with the swipe and lights
+   * up once letting go would count. Default false.
+   */
+  indicator?: boolean;
+}
+
+/** A swipe on an item that is under way: where it is heading and whether letting go now would report it. */
+export interface NavbarItemSwipeProgress {
+  direction: NavbarSwipeDirection;
+  /** Pixels travelled across the bar. */
+  distance: number;
+  /** `distance` as a share of the distance a swipe needs, from 0 to 1. */
+  progress: number;
+  /** Whether releasing now calls `onItemSwipe`: far enough, clear enough, in time, and a direction the item lists. */
+  ready: boolean;
+}
+
 export interface LiquidGlassNavbarOptions {
   onSelect?: (button: NavbarItem) => void;
   autoSelect?: boolean;
   onAction?: (button: NavbarItem) => void;
+  /**
+   * Called when a swipe that starts on an item marked `data-navbar-item-swipe` counts. With no value, the item
+   * reports swipes across the bar: up or down in a top or bottom bar, left or right in a side bar. Listing directions
+   * (`"up"`, `"left right"`, …) reports just those; a direction along the bar replaces lens dragging from that item.
+   * The navbar only reports the direction; what it does is up to you.
+   * The click that would follow the swipe is swallowed, so a tap and a swipe never both fire.
+   */
+  onItemSwipe?: (item: NavbarItem, direction: NavbarSwipeDirection) => void;
+  /**
+   * Called as a swipe on an item marked `data-navbar-item-swipe` moves, so you can show where it's heading, and with
+   * `null` when the finger lifts or the swipe is cancelled (after `onItemSwipe`, if it counted).
+   */
+  onItemSwipeProgress?: (item: NavbarItem, progress: NavbarItemSwipeProgress | null) => void;
+  /** Tune when an item swipe counts: distance, direction ratio, longest duration and a resting delay. */
+  itemSwipe?: NavbarItemSwipeOptions;
   onReorder?: (order: readonly NavbarItem[], section: HTMLElement) => void;
   enabled?: () => boolean;
   position?: NavbarPosition;
@@ -318,6 +364,19 @@ export interface Gesture {
   draggedItem: NavbarItem | null;
   openedOverflow?: More;
   collapseBeforePreview?: boolean;
+  /** Whether the gesture can drag the lens. False for an item with only an item swipe. */
+  lens: boolean;
+  /** An item swipe this gesture may become; `active` once movement across the bar has claimed it. */
+  swipe?: {
+    item: NavbarItem;
+    directions: readonly NavbarSwipeDirection[];
+    active: boolean;
+    /** When the finger pressed, and when movement across the bar claimed the swipe (performance.now()). */
+    pressedAt: number;
+    movedAt?: number;
+    /** The axis the swipe was claimed on. */
+    axis?: 'x' | 'y';
+  };
 }
 
 /** @internal */

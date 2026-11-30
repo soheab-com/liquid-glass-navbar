@@ -19,6 +19,7 @@ Supply a nav element containing buttons or `<a href="…">` items. Mark the star
 | Give each row its own More | `overflow.perRow`, `overflow.rowLimits`, `openOverflow({ row })` |
 | Keep the bar live in a View Transition | `viewTransitionName` |
 | Size and limit a section | `data-navbar-equal`, `data-navbar-max-visible`, `NavbarVisibleLimit` |
+| Let an item answer its own swipe | `data-navbar-item-swipe`, `onItemSwipe(item, direction)`, `NavbarSwipeDirection`, `itemSwipe` (`NavbarItemSwipeOptions`, including `indicator`), `onItemSwipeProgress` (`NavbarItemSwipeProgress`), and the [README example](../README.md#swipe-on-an-item) |
 | Preview sections on hover or swipe | `hoverNavigation`, `NavbarHoverOptions`, and `data-navbar-no-hover` |
 | Style the lens | `lens`, `setLens(options)`, `NavbarLensOptions`, and `NavbarLensStyle` |
 | Refresh inherited colors | `setColors(colors)`, `refreshColors()`, `ContrastOptions.halo` and `ContrastOptions.glow` |

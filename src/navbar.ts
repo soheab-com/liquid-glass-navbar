@@ -36,17 +36,27 @@ import type {
   NavbarAnimations,
   NavbarColors,
   NavbarItem,
+  NavbarItemSwipeProgress,
   NavbarLayout,
   NavbarLensOptions,
   NavbarLensScale,
   NavbarMagnifyOptions,
   NavbarPosition,
+  NavbarSwipeDirection,
   NavbarUpdateOptions,
   NavbarVisibleLimit,
   Unit,
 } from './types.js';
 import { defaultKey, findKeyedMatch } from './update.js';
 import { mountViewTransition } from './view-transition.js';
+
+/** Item swipe defaults: a quick, ordinary flick counts straight away. */
+const ITEM_SWIPE = { distance: 30, ratio: 1.5, duration: 0, delay: 0 };
+const SWIPE_DIRECTIONS: readonly NavbarSwipeDirection[] = ['up', 'down', 'left', 'right'];
+const axisOf = (direction: NavbarSwipeDirection): 'x' | 'y' =>
+  direction === 'left' || direction === 'right' ? 'x' : 'y';
+/** The indicator's rotation for each direction; it is drawn pointing up. */
+const HINT_ANGLE: Record<NavbarSwipeDirection, number> = { up: 0, right: 90, down: 180, left: -90 };
 
 export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNavbarOptions): LiquidGlassNavbar {
   const listeners = new AbortController();
@@ -78,6 +88,8 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
   let heldCompact: boolean | undefined;
   let gesture: Gesture | undefined;
   let suppressClick = false;
+  // When the last item swipe ended, so the click that trails it can be swallowed.
+  let itemSwipeEnded = -Infinity;
   let layout: NavbarLayout = options.layout ?? 'row';
   let maxRows = options.maxRows;
   let overflow = overflowSettings(options.overflow);
@@ -1653,9 +1665,94 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     );
   };
 
+  /**
+   * The directions an item marked `data-navbar-item-swipe` reports: with no value, those across the bar; otherwise
+   * the ones it lists. Listing a direction along the bar makes movement that way from this item a swipe, not a lens drag.
+   */
+  function itemSwipeDirections(item: NavbarItem): NavbarSwipeDirection[] {
+    const value = item.getAttribute('data-navbar-item-swipe');
+    if (value === null) return [];
+    const listed = value.split(/\s+/).filter(Boolean);
+    if (!listed.length) return vertical() ? ['left', 'right'] : ['up', 'down'];
+    return SWIPE_DIRECTIONS.filter((direction) => listed.includes(direction));
+  }
+
+  /**
+   * A finished item swipe's direction: far enough across the bar, clearly more across than along it (so a diagonal
+   * reports nothing), started after the resting delay and finished within the duration.
+   */
+  function swipeProgress(
+    event: PointerEvent,
+    origin: { x: number; y: number },
+    swipe: NonNullable<Gesture['swipe']>,
+  ): NavbarItemSwipeProgress {
+    const { distance, ratio, duration, delay } = { ...ITEM_SWIPE, ...options.itemSwipe };
+    const dx = event.clientX - origin.x;
+    const dy = event.clientY - origin.y;
+    // Measured along the axis that claimed the swipe; the other axis is the drift that makes it diagonal.
+    const axis = swipe.axis ?? (Math.abs(dx) > Math.abs(dy) ? 'x' : 'y');
+    const [main, other] = axis === 'x' ? [dx, dy] : [dy, dx];
+    const direction: NavbarSwipeDirection = axis === 'x' ? (main < 0 ? 'left' : 'right') : main < 0 ? 'up' : 'down';
+    const movedAt = swipe.movedAt ?? swipe.pressedAt;
+    const ready =
+      movedAt - swipe.pressedAt >= delay &&
+      (duration <= 0 || performance.now() - movedAt <= duration) &&
+      Math.abs(main) >= distance &&
+      Math.abs(main) >= Math.abs(other) * ratio &&
+      swipe.directions.includes(direction);
+    const travelled = Math.abs(main);
+    return { direction, distance: travelled, progress: Math.min(1, travelled / (distance || 1)), ready };
+  }
+
+  // The optional arrow that shows where an item swipe is heading. Made on first use.
+  let swipeHint: HTMLElement | undefined;
+  function showSwipeHint(item: NavbarItem, state: NavbarItemSwipeProgress | null): void {
+    if (!options.itemSwipe?.indicator) return;
+    if (!state) {
+      swipeHint?.classList.remove('lg-navbar__swipe-hint--on', 'lg-navbar__swipe-hint--ready');
+      return;
+    }
+    if (!swipeHint) {
+      swipeHint = document.createElement('span');
+      swipeHint.className = 'lg-navbar__swipe-hint';
+      swipeHint.setAttribute('aria-hidden', 'true');
+      nav.append(swipeHint);
+    }
+    const box = boxOf(item);
+    const gap = 6;
+    const anchor = {
+      up: { x: box.left + box.width / 2, y: box.top - gap },
+      down: { x: box.left + box.width / 2, y: box.top + box.height + gap },
+      left: { x: box.left - gap, y: box.top + box.height / 2 },
+      right: { x: box.left + box.width + gap, y: box.top + box.height / 2 },
+    }[state.direction];
+    const length = 10 + 22 * state.progress;
+    swipeHint.style.setProperty('--_lg-hint-x', `${anchor.x}px`);
+    swipeHint.style.setProperty('--_lg-hint-y', `${anchor.y}px`);
+    swipeHint.style.setProperty('--_lg-hint-length', `${length}px`);
+    swipeHint.style.setProperty('--_lg-hint-angle', `${HINT_ANGLE[state.direction]}deg`);
+    swipeHint.classList.add('lg-navbar__swipe-hint--on');
+    swipeHint.classList.toggle('lg-navbar__swipe-hint--ready', state.ready);
+  }
+
+  function reportSwipeProgress(item: NavbarItem, state: NavbarItemSwipeProgress | null): void {
+    showSwipeHint(item, state);
+    options.onItemSwipeProgress?.(item, state);
+  }
+
   function finish(event: PointerEvent, cancelled = false): void {
     if (!gesture || gesture.id !== event.pointerId) return;
-    const { dragging, draggedItem, free, openedOverflow, collapseBeforePreview } = gesture;
+    const { dragging, draggedItem, free, openedOverflow, collapseBeforePreview, swipe, origin } = gesture;
+    if (swipe?.active) {
+      gesture = undefined;
+      nav.classList.remove('lg-navbar--pressed');
+      if (nav.hasPointerCapture(event.pointerId)) nav.releasePointerCapture(event.pointerId);
+      itemSwipeEnded = performance.now();
+      const state = cancelled ? undefined : swipeProgress(event, origin, swipe);
+      if (state?.ready) options.onItemSwipe?.(swipe.item, state.direction);
+      reportSwipeProgress(swipe.item, null);
+      return;
+    }
     const point = pointOf(event);
     let target =
       dragging && !cancelled
@@ -1710,8 +1807,12 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     (event) => {
       if (!event.isPrimary || event.button !== 0) return;
       suppressClick = false;
+      itemSwipeEnded = -Infinity;
       const button = buttonAt(event);
-      if (!button || !enabled() || (!reorderMode && !allowsSwipe(button))) return;
+      if (!button || !enabled()) return;
+      const lens = reorderMode || allowsSwipe(button);
+      const directions = reorderMode ? [] : itemSwipeDirections(button);
+      if (!lens && !directions.length) return;
       gesture = {
         id: event.pointerId,
         start: vertical() ? event.clientY : event.clientX,
@@ -1720,8 +1821,12 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
         free: freeSwipe(),
         dragging: false,
         draggedItem: reorderMode ? button : null,
+        lens,
+        ...(directions.length
+          ? { swipe: { item: button, directions, active: false, pressedAt: performance.now() } }
+          : {}),
       };
-      nav.classList.add('lg-navbar--pressed');
+      if (lens) nav.classList.add('lg-navbar--pressed');
     },
     { signal },
   );
@@ -1729,6 +1834,33 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     'pointermove',
     (event) => {
       if (!gesture || gesture.id !== event.pointerId) return;
+      const { swipe } = gesture;
+      if (swipe && !gesture.dragging) {
+        if (swipe.active) {
+          reportSwipeProgress(swipe.item, swipeProgress(event, gesture.origin, swipe));
+          return;
+        }
+        // Movement on an axis the item lists claims the gesture for its own swipe, and the lens stays put. Across the
+        // bar that's the usual case; along it only when the item lists left/right (or up/down in a side bar).
+        const dx = Math.abs(event.clientX - gesture.origin.x);
+        const dy = Math.abs(event.clientY - gesture.origin.y);
+        const axis = dx > dy ? 'x' : 'y';
+        if (Math.max(dx, dy) >= 6 && swipe.directions.some((direction) => axisOf(direction) === axis)) {
+          swipe.active = true;
+          swipe.axis = axis;
+          swipe.movedAt = performance.now();
+          try {
+            nav.setPointerCapture(event.pointerId);
+          } catch {
+            /* The window still tracks this gesture. */
+          }
+          nav.classList.remove('lg-navbar--pressed');
+          release();
+          reportSwipeProgress(swipe.item, swipeProgress(event, gesture.origin, swipe));
+          return;
+        }
+      }
+      if (!gesture.lens) return;
       let buttons = candidates();
       const canReveal = buttons.some(isMore);
       if (buttons.length < 2 && !canReveal) return;
@@ -1882,6 +2014,17 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
       if (event.target === nav) finish(event, true);
     },
     { signal },
+  );
+  // The click that trails an item swipe: swallowed before the item's own listeners or a link's navigation see it.
+  nav.addEventListener(
+    'click',
+    (event) => {
+      if (event.detail === 0 || performance.now() - itemSwipeEnded > 1000) return;
+      itemSwipeEnded = -Infinity;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    { capture: true, signal },
   );
   nav.addEventListener(
     'click',
@@ -2949,6 +3092,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
       for (const name of [...nav.classList])
         if (name === 'lg-navbar' || name.startsWith('lg-navbar--')) nav.classList.remove(name);
       lens.remove();
+      swipeHint?.remove();
       for (const element of [nav, ...nav.querySelectorAll('*')]) {
         const authored = authoredAttributes.get(element);
         for (const name of ['class', 'style'] as const) {

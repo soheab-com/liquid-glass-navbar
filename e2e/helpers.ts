@@ -40,6 +40,8 @@ export async function mount(
       (window as unknown as { bar: unknown }).bar = window.lg.mountLiquidGlassNavbar(document.querySelector('#nav')!, {
         onSelect: record('select'),
         onAction: record('action'),
+        onItemSwipe: record('itemSwipe'),
+        onItemSwipeProgress: record('itemSwipeProgress'),
         onCollapse: record('collapse'),
         onCollapseEnd: record('collapseEnd'),
         onResize: record('resize'),

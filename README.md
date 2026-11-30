@@ -102,6 +102,54 @@ mountLiquidGlassNavbar(nav, {
 
 `delay` defaults to zero in milliseconds. Set `keep: true` to leave the page at the previewed position, or `swipe: false` to preview only with a hovering pointer. Add `data-navbar-no-hover` to opt an item or section out. For button tabs or custom destinations, supply `onPreview(item)` and optionally `onPreviewEnd()` to manage your own preview. The built-in behavior only scrolls to IDs in the current document. Give two bars the same `group` value to preview and select across them in one swipe. Try it in the [hosted docs](https://soheab.com/navbar-builder/docs/#hover-navigation), or locally in [tests/hover-navigation.html](tests/hover-navigation.html) with `npm run demo` running.
 
+## Swipe on an item
+
+An item can answer a swipe that starts on it. Mark it with `data-navbar-item-swipe` and handle `onItemSwipe(item, direction)`. The navbar reports the direction and your app decides what it does. This Top/Bottom item jumps through a long page:
+
+```html
+<button type="button" data-navbar-action data-navbar-item-swipe aria-label="Go to the bottom">
+  <svg data-navbar-icon viewBox="0 0 24 24" aria-hidden="true">...</svg>
+  <span data-navbar-label>Bottom</span>
+</button>
+```
+
+```ts
+const jump = nav.querySelector<HTMLButtonElement>('[data-navbar-item-swipe]')!;
+// The item shows Bottom near the top of the page and Top further down; keep its label and icon in step.
+const edge = () => (scrollY < innerHeight / 2 ? 'bottom' : 'top');
+const jumpTo = (to: 'top' | 'bottom') =>
+  scrollTo({ top: to === 'top' ? 0 : document.documentElement.scrollHeight, behavior: 'smooth' });
+
+mountLiquidGlassNavbar(nav, {
+  position: 'bottom',
+  // A tap, Enter or Space, or releasing the lens on the item: do what it shows.
+  onAction(item) {
+    if (item === jump) jumpTo(edge());
+  },
+  // A swipe up goes to the top, a swipe down to the bottom.
+  onItemSwipe(item, direction) {
+    if (item === jump) jumpTo(direction === 'up' ? 'top' : 'bottom');
+  },
+});
+```
+
+With no value, an item reports swipes across the bar: `'up'` and `'down'` in a top or bottom bar, `'left'` and `'right'` in a side bar, and sliding along the bar from it drags the lens as usual. To choose directions, list them: `data-navbar-item-swipe="up"`, or `"left right"` for sideways swipes in a bottom bar. Listing a direction along the bar turns sliding that way from this item into its swipe instead of a lens drag; the lens can still be dragged onto it from other items.
+
+A swipe counts once it travels 30 pixels and at least one and a half times as far in its direction as sideways, so short, diagonal and cancelled movements report nothing. Tune this with `itemSwipe`:
+
+```ts
+mountLiquidGlassNavbar(nav, {
+  // The defaults: any ordinary swipe counts, however slow, with no waiting first.
+  itemSwipe: { distance: 30, ratio: 1.5, duration: 0, delay: 0 },
+});
+```
+
+`distance` is in pixels, `ratio` is how many times further in the swipe's direction than sideways, `duration` is the longest the swipe may take from its first movement to release (0, the default, means no limit; set it to accept only quick flicks), and `delay` is how long the finger must rest on the item before moving, in milliseconds. A swipe that starts moving before the delay reports nothing. The click that would follow a swipe is swallowed, so the item fires once.
+
+To guide the finger while it moves, `onItemSwipeProgress(item, progress)` reports `{ direction, distance, progress, ready }` on each move, where `progress` runs from 0 to 1 toward the needed distance and `ready` means letting go now would call `onItemSwipe`. It ends with `null`. Or set `itemSwipe: { indicator: true }` for a built-in arrow that points from the item in the swipe's direction, grows with it, and turns solid once the swipe would count.
+
+A marked item uses `touch-action: none`, so a touch that starts on it can't scroll the page. The rest of the bar scrolls the page as usual. [Try it in the docs](https://soheab.com/navbar-builder/docs/#item-swipe).
+
 ## Multi-row navigation
 
 Open the [catalog demo](examples/catalog.html) after starting the demo server. The bar has a filter row, an equal-width preset row and a main row. Try the chevron, the theme and accent controls, switching catalogs, and resizing across 900 px.
