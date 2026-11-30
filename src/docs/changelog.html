@@ -1,6 +1,14 @@
     <section id="changelog">
       <h2>Changelog</h2>
       <div class="dd-changelog">
+        <details id="release-v1.1.0" open>
+          <summary><strong>v1.1.0</strong> <time datetime="2026-11-30">November 30, 2026</time></summary>
+          <div class="dd-release-notes">
+            <h3>Added</h3>
+            <ul><li>Items marked <code>data-navbar-item-swipe</code> report swipes that start on them to <code>onItemSwipe(item, direction)</code>: up and down in a top or bottom bar, left and right in a side bar. Listing directions (<code>"up"</code>, <code>"left right"</code>) reports just those; a direction along the bar replaces lens dragging from that item. Otherwise sliding along the bar from such an item still drags the lens. A swipe needs 30 pixels across the bar and a clear direction; the click after it is swallowed, and taps, the keyboard and lens releases on the item work as before.</li><li><code>itemSwipe: { distance, ratio, duration, delay }</code> tunes when an item swipe counts. The defaults (30 px, 1.5, no time limit, no delay) accept any ordinary swipe.</li><li><code>onItemSwipeProgress(item, progress)</code> reports an item swipe while it moves (direction, distance, progress and whether letting go would count), then <code>null</code> when it ends. <code>itemSwipe.indicator</code> draws an arrow from the item that grows with the swipe and turns solid once it would count.</li></ul>
+            <p><a href="https://github.com/soheab-com/liquid-glass-navbar/releases/tag/v1.1.0">Release on GitHub</a></p>
+          </div>
+        </details>
         <details id="release-v1.0.1" open>
           <summary><strong>v1.0.1</strong> <time datetime="2026-11-26">November 26, 2026</time></summary>
           <div class="dd-release-notes">
@@ -9,7 +17,7 @@
             <p><a href="https://github.com/soheab-com/liquid-glass-navbar/releases/tag/v1.0.1">Release on GitHub</a></p>
           </div>
         </details>
-        <details id="release-v1.0.0" open>
+        <details id="release-v1.0.0">
           <summary><strong>v1.0.0</strong> <time datetime="2026-11-26">November 26, 2026</time></summary>
           <div class="dd-release-notes">
             <p>The first stable release, and the first published to npm.</p>
