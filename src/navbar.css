@@ -727,3 +727,19 @@
   .lg-navbar__ink { display: none; }
   .lg-navbar--enabled :is(button, a):focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
 }
+
+.lg-navbar.lg-navbar--scroll-overflow {
+  justify-content: flex-start;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x;
+}
+.lg-navbar.lg-navbar--scroll-overflow.lg-navbar--vertical {
+  max-height: calc(100dvh - 2 * var(--lg-nav-offset, 12px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.lg-navbar--scroll-overflow > :is([data-navbar-section], a, button),
+.lg-navbar--scroll-overflow > [data-navbar-section] > :is(a, button) { flex-shrink: 0; }

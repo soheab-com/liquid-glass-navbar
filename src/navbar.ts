@@ -366,8 +366,8 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     const glide = glides.get(button as NavbarItem);
     const progress = glide?.spring.value ?? 0;
     return {
-      left: inner.left - outer.left - nav.clientLeft - (glide?.dx ?? 0) * progress,
-      top: inner.top - outer.top - nav.clientTop - (glide?.dy ?? 0) * progress,
+      left: inner.left - outer.left - nav.clientLeft + nav.scrollLeft - (glide?.dx ?? 0) * progress,
+      top: inner.top - outer.top - nav.clientTop + nav.scrollTop - (glide?.dy ?? 0) * progress,
       width: inner.width,
       height: inner.height,
     };
@@ -643,7 +643,8 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     pad + line.reduce((sum, unit) => sum + unit.width, 0) + gap * Math.max(0, line.length - 1);
 
   const multiRowActive = (): boolean => !vertical() && layout !== 'row';
-  const overflowActive = (): boolean => !vertical() && overflow !== undefined;
+  const scrollOverflow = (): boolean => overflow?.style === 'scroll' && !multiRowActive();
+  const overflowActive = (): boolean => !vertical() && overflow !== undefined && overflow.style !== 'scroll';
   const sectioned = (): boolean => sections().length > 1;
 
   let orderedUnits = new Set<HTMLElement>();
@@ -671,6 +672,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
 
   /** Measure and plan the expanded rows even when some are collapsed. Only their rendering changes. */
   function layoutPass(): void {
+    nav.classList.toggle('lg-navbar--scroll-overflow', scrollOverflow());
     if (contextActions.state) return;
     const multi = multiRowActive();
     const authoredRows =
@@ -1810,7 +1812,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
       itemSwipeEnded = -Infinity;
       const button = buttonAt(event);
       if (!button || !enabled()) return;
-      const lens = reorderMode || allowsSwipe(button);
+      const lens = reorderMode || (allowsSwipe(button) && !scrollOverflow());
       const directions = reorderMode ? [] : itemSwipeDirections(button);
       if (!lens && !directions.length) return;
       gesture = {
@@ -2041,6 +2043,14 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     },
     { signal },
   );
+
+  nav.addEventListener('focusin', (event) => {
+    if (!scrollOverflow() || !(event.target instanceof HTMLElement)) return;
+    const item = event.target.getBoundingClientRect();
+    const bounds = nav.getBoundingClientRect();
+    if (vertical()) nav.scrollTop += Math.min(0, item.top - bounds.top) + Math.max(0, item.bottom - bounds.bottom);
+    else nav.scrollLeft += Math.min(0, item.left - bounds.left) + Math.max(0, item.right - bounds.right);
+  }, { signal });
 
   bindKeyboard(nav, signal, disposer, options, {
     vertical,

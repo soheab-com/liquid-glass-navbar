@@ -19,7 +19,7 @@ export type EqualWidthOverflow = 'natural' | 'truncate' | 'grow';
 export type NavbarLayout = 'row' | 'wrap' | 'rows';
 
 /** `menu` lists the extra items in an anchored menu; `expand` opens a row of glass icons above More. */
-export type NavbarOverflowStyle = 'menu' | 'expand';
+export type NavbarOverflowStyle = 'menu' | 'expand' | 'scroll';
 
 /** For the `expand` style: one shared glass pill, or a glass circle per icon. */
 export type NavbarOverflowSurface = 'shared' | 'individual';
@@ -79,6 +79,7 @@ export interface NavbarUpdateOptions {
 }
 
 export interface NavbarOverflowOptions {
+  /** Scroll a single row or side bar to reveal items beyond the available space. */
   style?: NavbarOverflowStyle;
   /** For `expand`: one shared glass pill (default) or a glass circle per icon. */
   surface?: NavbarOverflowSurface;
