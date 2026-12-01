@@ -54,6 +54,8 @@ export interface NavbarCollapseOptions {
   initial?: 'open' | 'collapsed';
   /** Defaults to an automatically generated button. */
   toggle?: 'auto' | HTMLElement | false;
+  /** Element or selector within the navbar to animate toward. Defaults to the collapse toggle. */
+  anchor?: HTMLElement | string;
   hideLabel?: string;
   showLabel?: string;
   spring?: Pick<SpringOptions, 'response' | 'dampingRatio'>;

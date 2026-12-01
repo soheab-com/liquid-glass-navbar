@@ -2199,9 +2199,11 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
   let restoreCollapseToggle: (() => void) | undefined;
   const collapseUnits = new Map<HTMLElement, { inert: boolean }>();
   let collapseGap = 0;
+  let restoringCollapseRows = false;
   const collapseSpring = createSpring(
     collapsed ? 0 : 1,
     () => {
+      if (restoringCollapseRows) return;
       paintCollapse();
       if (nav.classList.contains('lg-navbar--split')) paintRowSurfaces(collapseLines, horizontalSpace(nav).pad / 2);
       if (!followCollapsePreview()) followActive(true);
@@ -2392,7 +2394,9 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     nav.style.setProperty('--_lg-collapse-progress', String(progress));
     const needsMeasurement =
       progress > 0 && units.some((element) => remeasure || !element.style.getPropertyValue('--_lg-collapse-height'));
-    const toggleBox = needsMeasurement ? collapseToggle?.getBoundingClientRect() : undefined;
+    const anchorOption = collapseOptions?.anchor;
+    const anchor = typeof anchorOption === 'string' ? nav.querySelector(anchorOption) : anchorOption;
+    const anchorBox = needsMeasurement ? (anchor ?? collapseToggle)?.getBoundingClientRect() : undefined;
     for (const element of units) {
       if (!collapsed && progress === 1) continue;
       if (!collapseUnits.has(element)) collapseUnits.set(element, { inert: element.inert });
@@ -2401,12 +2405,14 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
         const style = getComputedStyle(element);
         const box = element.getBoundingClientRect();
         element.style.setProperty('--_lg-collapse-height', `${box.height}px`);
-        if (toggleBox) {
+        element.style.removeProperty('--_lg-collapse-x');
+        element.style.removeProperty('--_lg-collapse-y');
+        if (anchorBox) {
           element.style.setProperty(
             '--_lg-collapse-x',
-            `${toggleBox.left + (toggleBox.width - box.width) / 2 - box.left}px`,
+            `${anchorBox.left + (anchorBox.width - box.width) / 2 - box.left}px`,
           );
-          const towardToggle = Math.sign(toggleBox.top - box.top) * Math.min(20, Math.abs(toggleBox.top - box.top));
+          const towardToggle = Math.sign(anchorBox.top - box.top) * Math.min(20, Math.abs(anchorBox.top - box.top));
           element.style.setProperty('--_lg-collapse-y', `${towardToggle}px`);
         }
         element.style.setProperty('--_lg-collapse-padding', style.paddingTop);
@@ -2481,7 +2487,9 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
       if (!value && collapseSpring.value === 0) {
         // Reintroduce the rows at natural size for one synchronous layout, then clip to the spring value.
         for (const element of collapseUnits.keys()) releaseCollapseUnit(element);
+        restoringCollapseRows = true;
         collapseSpring.set(0.0001);
+        restoringCollapseRows = false;
         syncNow(false);
         paintCollapse(true);
       } else if (!collapseSpring.moving) paintCollapse(true);

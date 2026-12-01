@@ -80,3 +80,24 @@ test('update() keeps the collapse toggle and More after the items of their secti
   }, overflowing);
   await expect.poll(order).toEqual(['Home', 'Search', 'toggle', 'more']);
 });
+
+test('programmatic collapse animates toward a separate control', async ({ page }) => {
+  await mount(page, rows, {
+    layout: 'rows',
+    collapsible: { toggle: false, anchor: '[data-navbar-key="search"]' },
+  });
+  const result = await page.evaluate(() => {
+    const row = document.querySelector<HTMLElement>('#nav [data-navbar-row="1"]')!;
+    const anchor = document.querySelector<HTMLElement>('#nav [data-navbar-key="search"]')!;
+    const center = (element: HTMLElement) => {
+      const rect = element.getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    };
+    const expected = center(anchor) - center(row);
+    (window as unknown as { bar: Bar }).bar.setCollapsed(true);
+    return { expected, offset: parseFloat(row.style.getPropertyValue('--_lg-collapse-x')) };
+  });
+  expect(Math.abs(result.expected)).toBeGreaterThan(1);
+  expect(result.offset).toBeCloseTo(result.expected);
+  await expect(page.getByRole('button', { name: 'Filter A' })).toBeHidden();
+});
