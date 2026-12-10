@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The lens glides to a new item without swinging past it (damping 0.92, was 0.78), so it no longer looks off-centre while it settles.
 - In Chromium the glass bends its rim by Snell's law through a squircle-shaped edge, instead of folding a wide band of content over. Content near the edge is now squeezed in smoothly, with only a narrow mirrored band at the very edge, and the rim shows a faint colour fringe. Safari and Firefox keep the earlier bend.
 - The glass has a lit rim above its tint: a sharp highlight on the side facing the light, a fainter one opposite, a sheen and a little shade. It used to be a single top highlight under the tint. The bar's shadow is now a contact shadow plus a soft ambient one, and deepens over busy content.
 - The resting lens is a softer pill: a fainter accent ring with the same lit rim, in place of the solid accent outline. The `outline` style, an explicit lens accent and Increase Contrast keep the solid ring.

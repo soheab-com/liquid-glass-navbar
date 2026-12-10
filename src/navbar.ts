@@ -118,7 +118,9 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
       if (ink) paintInk();
       followSpeed(offset);
     },
-    { response: 0.38, dampingRatio: 0.78, onRest: settleInk },
+    // Barely underdamped: a visible swing past the item reads as the lens being off-centre, above all when scrolling
+    // keeps retargeting it.
+    { response: 0.38, dampingRatio: 0.92, onRest: settleInk },
   );
 
   // ---- Gel: like iOS, the lens stretches along its path in proportion to its speed and narrows across it, then
