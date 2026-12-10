@@ -177,6 +177,19 @@ export interface NavbarItemSwipeProgress {
   ready: boolean;
 }
 
+/** What a double tap on an item does. */
+export interface NavbarDoubleTapOptions {
+  /** The longest gap between the two taps, in ms. Default 350. */
+  interval?: number;
+  /** What scrolls to the top. Defaults to the window. Pass a function to resolve it at tap time. */
+  scroller?: Window | HTMLElement | (() => Window | HTMLElement | null | undefined);
+  /**
+   * What a double tap does on every item without its own `data-navbar-double-tap`: `'top'` (the default) scrolls to
+   * the top, `'none'` does nothing, or a function runs your own action for any item.
+   */
+  action?: 'top' | 'none' | ((item: NavbarItem, scrollToTop: () => void) => void);
+}
+
 export interface LiquidGlassNavbarOptions {
   onSelect?: (button: NavbarItem) => void;
   autoSelect?: boolean;
@@ -196,6 +209,13 @@ export interface LiquidGlassNavbarOptions {
   onItemSwipeProgress?: (item: NavbarItem, progress: NavbarItemSwipeProgress | null) => void;
   /** Tune when an item swipe counts: distance, direction ratio, longest duration and a resting delay. */
   itemSwipe?: NavbarItemSwipeOptions;
+  /**
+   * The double-tap action for items marked `data-navbar-double-tap` with a value other than `top` or `none`, such
+   * as `data-navbar-double-tap="search"`. Read the value from the item. `scrollToTop` runs the default.
+   */
+  onItemDoubleTap?: (item: NavbarItem, scrollToTop: () => void) => void;
+  /** Turn the double tap off with `false`, or set its timing, scroller and the action for every item. On by default. */
+  doubleTap?: boolean | NavbarDoubleTapOptions;
   onReorder?: (order: readonly NavbarItem[], section: HTMLElement) => void;
   enabled?: () => boolean;
   position?: NavbarPosition;

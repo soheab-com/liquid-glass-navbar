@@ -1593,6 +1593,29 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     if (fromOverflow) overflowEntry?.popover.hide({ reason: 'selection', restoreFocus: keyboard });
   }
 
+  let lastTap: { item: NavbarItem; time: number } | null = null;
+  function scrollToTop(): void {
+    const setting = typeof options.doubleTap === 'object' ? options.doubleTap.scroller : undefined;
+    const scroller = (typeof setting === 'function' ? setting() : setting) ?? window;
+    scroller.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  }
+  // Two taps on the same plain item: the second goes back to the top, like tapping the current tab on iOS.
+  function doubleTap(item: NavbarItem): void {
+    if (options.doubleTap === false || item === collapseToggle || moreFor(item)?.button === item) return;
+    if (popovers.has(item) || contextActions.state?.back === item) return;
+    const now = performance.now();
+    const interval = (typeof options.doubleTap === 'object' && options.doubleTap.interval) || 350;
+    if (lastTap?.item === item && now - lastTap.time <= interval) {
+      lastTap = null;
+      // The item's own setting wins over the action for the whole bar.
+      const own = item.dataset.navbarDoubleTap;
+      const action = own || (typeof options.doubleTap === 'object' && options.doubleTap.action) || 'top';
+      if (action === 'top') scrollToTop();
+      else if (typeof action === 'function') action(item, scrollToTop);
+      else if (action !== 'none') options.onItemDoubleTap?.(item, scrollToTop);
+    } else lastTap = { item, time: now };
+  }
+
   function blendedSize(spans: { start: number; size: number }[], position: number): number {
     const centres = spans.map(({ start, size }) => start + size / 2);
     if (position <= centres[0]) return spans[0].size;
@@ -2039,6 +2062,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
       const button = buttonAt(event);
       if (!button || reorderMode) return;
       activate(button, { keyboard: event.detail === 0 });
+      if (event.detail > 0) doubleTap(button);
       sync();
     },
     { signal },

@@ -165,6 +165,43 @@ To guide the finger while it moves, `onItemSwipeProgress(item, progress)` report
 
 A marked item uses `touch-action: none`, so a touch that starts on it can't scroll the page. The rest of the bar scrolls the page as usual. [Try it in the docs](https://soheab.com/navbar-builder/docs/#item-swipe).
 
+### Double tap
+
+Tapping an item twice in quick succession scrolls the page back to the top, the way tapping the current tab does on iOS. The first tap still selects the item.
+
+`doubleTap.action` sets what a double tap does on every item: `'top'` (the default), `'none'`, or a function that gets the item and a `scrollToTop` function:
+
+```ts
+mountLiquidGlassNavbar(nav, {
+  doubleTap: {
+    action(item, scrollToTop) {
+      refresh(item.dataset.navbarKey);
+      scrollToTop();
+    },
+    // The defaults. Point `scroller` at your scrolling element if the page doesn't scroll the window.
+    interval: 350,
+    scroller: window,
+  },
+});
+```
+
+An item can override that with `data-navbar-double-tap`: `"top"` and `"none"` work as above, and any other value calls `onItemDoubleTap`, where you read the value from the item:
+
+```html
+<button data-navbar-item data-navbar-double-tap="search">…</button>
+<button data-navbar-item data-navbar-double-tap="none">…</button>
+```
+
+```ts
+mountLiquidGlassNavbar(nav, {
+  onItemDoubleTap(item) {
+    if (item.dataset.navbarDoubleTap === 'search') openSearch();
+  },
+});
+```
+
+Pass `doubleTap: false` to turn it off everywhere. More, the collapse chevron, menu items and the keyboard don't count as taps here.
+
 ## Multi-row navigation
 
 Open the [catalog demo](examples/catalog.html) after starting the demo server. The bar has a filter row, an equal-width preset row and a main row. Try the chevron, the theme and accent controls, switching catalogs, and resizing across 900 px.

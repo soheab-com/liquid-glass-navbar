@@ -24,6 +24,7 @@ export type {
   NavbarColors,
   NavbarContextLook,
   NavbarContextPlacement,
+  NavbarDoubleTapOptions,
   NavbarItem,
   NavbarItemSwipeOptions,
   NavbarItemSwipeProgress,

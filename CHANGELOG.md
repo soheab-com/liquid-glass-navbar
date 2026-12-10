@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Double-tapping an item scrolls back to the top. `doubleTap.action` sets the action for every item (`'top'`, `'none'` or a function), and `data-navbar-double-tap` overrides it per item: `"top"`, `"none"`, or any other value to call `onItemDoubleTap(item, scrollToTop)`. `doubleTap: { interval, scroller }` tunes it (350 ms, the window); `doubleTap: false` turns it off.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added
