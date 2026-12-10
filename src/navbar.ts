@@ -2068,13 +2068,17 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     { signal },
   );
 
-  nav.addEventListener('focusin', (event) => {
-    if (!scrollOverflow() || !(event.target instanceof HTMLElement)) return;
-    const item = event.target.getBoundingClientRect();
-    const bounds = nav.getBoundingClientRect();
-    if (vertical()) nav.scrollTop += Math.min(0, item.top - bounds.top) + Math.max(0, item.bottom - bounds.bottom);
-    else nav.scrollLeft += Math.min(0, item.left - bounds.left) + Math.max(0, item.right - bounds.right);
-  }, { signal });
+  nav.addEventListener(
+    'focusin',
+    (event) => {
+      if (!scrollOverflow() || !(event.target instanceof HTMLElement)) return;
+      const item = event.target.getBoundingClientRect();
+      const bounds = nav.getBoundingClientRect();
+      if (vertical()) nav.scrollTop += Math.min(0, item.top - bounds.top) + Math.max(0, item.bottom - bounds.bottom);
+      else nav.scrollLeft += Math.min(0, item.left - bounds.left) + Math.max(0, item.right - bounds.right);
+    },
+    { signal },
+  );
 
   bindKeyboard(nav, signal, disposer, options, {
     vertical,
