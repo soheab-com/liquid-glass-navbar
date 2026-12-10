@@ -21,6 +21,24 @@ export interface ContrastOptions {
   adaptiveTint?: boolean | { busy?: number };
 }
 
+// The ancestors that clip a region (overflow other than visible), found once per region. A layout change that adds or
+// removes clipping is rare; `forgetClipping()` clears the cache after a resize.
+let clipCache = new WeakMap<Element, Element[]>();
+export function forgetClipping(): void {
+  clipCache = new WeakMap();
+}
+function clippersOf(region: Element): Element[] {
+  let found = clipCache.get(region);
+  if (found) return found;
+  found = [];
+  for (let parent = region.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+    const style = getComputedStyle(parent);
+    if (style.overflowX !== 'visible' || style.overflowY !== 'visible') found.push(parent);
+  }
+  clipCache.set(region, found);
+  return found;
+}
+
 export function readBackdrop(nav: HTMLElement, regions: Iterable<Element>): Required<BackdropSignal> {
   const box = nav.getBoundingClientRect();
   const area = box.width * box.height;
@@ -29,12 +47,28 @@ export function readBackdrop(nav: HTMLElement, regions: Iterable<Element>): Requ
   let busy = false;
   if (!area) return { tone: 'light', busy: false };
   for (const region of regions) {
+    // A region inside the bar can't be behind it.
+    if (nav.contains(region)) continue;
     const traits = (region.getAttribute('data-navbar-backdrop') ?? '').split(/\s+/);
     const rect = region.getBoundingClientRect();
-    const width = Math.min(rect.right, box.right) - Math.max(rect.left, box.left);
-    const height = Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top);
-    if (width <= 0 || height <= 0) continue;
-    const share = (width * height) / area;
+    let left = Math.max(rect.left, box.left),
+      right = Math.min(rect.right, box.right),
+      top = Math.max(rect.top, box.top),
+      bottom = Math.min(rect.bottom, box.bottom);
+    if (right <= left || bottom <= top) continue;
+    // Only the part that shows counts: a region scrolled out of its own scrolling box is still laid out under the
+    // bar, but nothing of it is visible there. Skip the bar's own ancestors, which clip the bar too.
+    for (const clip of clippersOf(region)) {
+      if (clip.contains(nav)) continue;
+      const edge = clip.getBoundingClientRect();
+      left = Math.max(left, edge.left);
+      right = Math.min(right, edge.right);
+      top = Math.max(top, edge.top);
+      bottom = Math.min(bottom, edge.bottom);
+      if (right <= left || bottom <= top) break;
+    }
+    if (right <= left || bottom <= top) continue;
+    const share = ((right - left) * (bottom - top)) / area;
     if (traits.includes('dark')) dark += share;
     if (traits.includes('light')) light += share;
     if (traits.includes('busy') && share > 0.18) busy = true;

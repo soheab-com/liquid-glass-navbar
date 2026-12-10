@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Over dark content (adaptive contrast), the glass turns a neutral graphite instead of navy, with a dimmer rim and deeper shadows.
 - The lens is now at `z-index: 2`, with the items, which come later in the page and so still draw above it.
 
+### Fixed
+
+- With `contrast` on, a region marked `data-navbar-backdrop` only counts where it actually shows. A dark region scrolled out of its own scrolling box, or clipped by any ancestor, no longer turns the glass dark.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added

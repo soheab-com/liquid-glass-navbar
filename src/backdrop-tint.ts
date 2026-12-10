@@ -1,6 +1,6 @@
 // Transparency and adaptive contrast: how see-through the glass is, and whether items get a light or dark treatment
 // for what's behind the bar. Writes `--lg-nav-tint`, `data-lg-navbar-backdrop` and a few state classes on the nav.
-import { type BackdropSignal, type ContrastOptions, readBackdrop } from './contrast.js';
+import { type BackdropSignal, type ContrastOptions, forgetClipping, readBackdrop } from './contrast.js';
 import type { Disposer } from './lifecycle.js';
 
 export interface BackdropTint {
@@ -86,7 +86,14 @@ export function createBackdropTint(
         contrastWatch = new AbortController();
         const watch = { passive: true, capture: true, signal: contrastWatch.signal } as const;
         addEventListener('scroll', schedule, watch);
-        addEventListener('resize', schedule, watch);
+        addEventListener(
+          'resize',
+          () => {
+            forgetClipping();
+            schedule();
+          },
+          watch,
+        );
       }
       update();
     },
