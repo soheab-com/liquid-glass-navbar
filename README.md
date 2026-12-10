@@ -1,5 +1,7 @@
 # Liquid Glass Navbar
 
+![A swipe lifts the Map tab's glass lens, bending the blue brushstroke behind it.](docs/branding/banner.webp)
+
 A glass tab bar for the web, in the style of iOS. You write the buttons, it adds the glass, the sliding highlight and the swipe gesture. It's plain TypeScript and CSS, so it works with any framework or none.
 
 **[Read the docs](https://soheab.com/navbar-builder/docs/)**: every option and method, with live examples you can change and the code that runs them.
