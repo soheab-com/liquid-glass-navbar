@@ -29,4 +29,4 @@ Supply a nav element containing buttons or `<a href="…">` items. Mark the star
 | Configure markup or styling | [HTML attributes](https://soheab.com/navbar-builder/docs/#attributes), [CSS variables](https://soheab.com/navbar-builder/docs/#css), and [src/navbar.css](../src/navbar.css) |
 | See full examples | [Configurable demo](../examples/demo.ts) and [feature examples](../examples/features.ts) |
 
-See the [multi-row integration guide](../README.md#multi-row-navigation) for typed configuration examples and the catalog demo.
+See the [multi-row integration guide](../README.md#multi-row-navigation) for typed configuration examples and the catalog demo. The [mockup gallery](mockups/README.md) shows the rendered layouts, gestures, popovers, and keyboard focus states.

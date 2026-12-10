@@ -1,6 +1,9 @@
 # Liquid Glass Navbar
 
-![A swipe lifts the Map tab's glass lens, bending the blue brushstroke behind it.](docs/branding/banner.webp)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/branding/after-dark/banner-name.webp">
+  <img src="docs/branding/field-notes/banner-name.webp" alt="Liquid Glass Navbar with the Map tab selected and a line refracting through the glass">
+</picture>
 
 A glass tab bar for the web, in the style of iOS. You write the buttons, it adds the glass, the sliding highlight and the swipe gesture. It's plain TypeScript and CSS, so it works with any framework or none.
 
@@ -91,6 +94,16 @@ Everything is explained, with live examples, in the [docs](https://soheab.com/na
 [TypeScript types](https://soheab.com/navbar-builder/docs/#types),
 [HTML attributes](https://soheab.com/navbar-builder/docs/#attributes) and
 [CSS variables](https://soheab.com/navbar-builder/docs/#css).
+
+## Feature showcase
+
+![Glass in motion. A diagonal line refracts through the glass, the lens follows a swipe, and an icon grows on hover.](docs/branding/after-dark/banner-features.webp)
+
+![Navigation that adapts. A vertical rail separates Settings, a chevron folds away a filter row, and More reveals one row's hidden tabs.](docs/branding/field-notes/banner-features.webp)
+
+![Actions where you need them. Counts and dots appear beside an open Create menu, a Back button accompanies temporary actions, and keyboard focus moves independently of selection in a right-to-left navbar.](docs/branding/sea-glass/banner-features.webp)
+
+See each state at full size in the [mockup gallery](docs/mockups/README.md).
 
 ## Jump on hover
 
