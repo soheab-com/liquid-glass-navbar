@@ -144,6 +144,11 @@ export interface NavbarLensOptions {
   pressScale?: NavbarLensScale;
   /** Zoom while dragging. Defaults to [1.22, 1.38]. */
   dragScale?: NavbarLensScale;
+  /**
+   * How far the lens stretches along its path when it moves fast, as a share of its size (it narrows across by half
+   * as much). Defaults to 0.12; 0 keeps it round. Reduce Motion turns it off.
+   */
+  stretch?: number;
 }
 
 /** The direction of a swipe that starts on an item marked `data-navbar-item-swipe`. */

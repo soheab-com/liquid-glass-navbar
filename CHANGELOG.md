@@ -10,6 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Double-tapping an item scrolls back to the top. `doubleTap.action` sets the action for every item (`'top'`, `'none'` or a function), and `data-navbar-double-tap` overrides it per item: `"top"`, `"none"`, or any other value to call `onItemDoubleTap(item, scrollToTop)`. `doubleTap: { interval, scroller }` tunes it (350 ms, the window); `doubleTap: false` turns it off.
+- `lens.stretch` (and `setLens({ stretch })`): the lens stretches along its path with its speed and narrows across it, then springs back to round. 0.12 by default; 0 turns it off. Reduce Motion turns it off too.
+- `--lg-nav-light-angle` moves the light that draws the rim highlights (`-35deg`, from the upper left, by default), and `--lg-nav-depth` sets the shade on the far side of the glass.
+- Dark glass for pages that support dark mode: with `color-scheme: dark`, or `light dark` and a dark system setting, the default surface, rim, highlight, shadow, accent and popover text switch to dark values. Pages without a `color-scheme` look as before.
+
+### Changed
+
+- In Chromium the glass bends its rim by Snell's law through a squircle-shaped edge, instead of folding a wide band of content over. Content near the edge is now squeezed in smoothly, with only a narrow mirrored band at the very edge, and the rim shows a faint colour fringe. Safari and Firefox keep the earlier bend.
+- The glass has a lit rim above its tint: a sharp highlight on the side facing the light, a fainter one opposite, a sheen and a little shade. It used to be a single top highlight under the tint. The bar's shadow is now a contact shadow plus a soft ambient one, and deepens over busy content.
+- The resting lens is a softer pill: a fainter accent ring with the same lit rim, in place of the solid accent outline. The `outline` style, an explicit lens accent and Increase Contrast keep the solid ring.
+- The dragged lens has highlights that follow the light and a softer coloured rim.
+- The lens's press and drag zoom is a spring instead of a CSS transition, so pressing again before it settles turns it round from where it is rather than restarting. `--lg-nav-lens-press-scale` and `--lg-nav-lens-drag-scale` still set the sizes.
+- Over dark content (adaptive contrast), the glass turns a neutral graphite instead of navy, with a dimmer rim and deeper shadows.
+- The lens is now at `z-index: 2`, with the items, which come later in the page and so still draw above it.
 
 ## [1.1.0] - 2026-11-30
 

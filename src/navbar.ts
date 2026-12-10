@@ -25,6 +25,7 @@ import { createDisposer } from './lifecycle.js';
 import { parseSectionLimit, resolveVisibleLimit as resolveLimit } from './limits.js';
 import { type AnchoredPopover, createAnchoredPopover } from './popover.js';
 import { mountRefraction, refractionMode } from './refraction.js';
+import { createRims } from './rim.js';
 import { createSpring, rubberBanded, type Spring } from './spring.js';
 import type {
   Box,
@@ -80,6 +81,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     mode && (mode !== 'copy' || options.refractionSources !== false)
       ? mountRefraction(nav, mode, options.refractionSources || undefined)
       : undefined;
+  const rims = createRims();
   const tint = createBackdropTint(nav, disposer, refraction);
   const badges = createBadges(() => motionOn('badges'));
 
@@ -114,9 +116,108 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     (offset) => {
       lens.style.translate = vertical() ? `0 ${offset}px` : `${offset}px 0`;
       if (ink) paintInk();
+      followSpeed(offset);
     },
     { response: 0.38, dampingRatio: 0.78, onRest: settleInk },
   );
+
+  // ---- Gel: like iOS, the lens stretches along its path in proportion to its speed and narrows across it, then
+  // springs back to round when it slows or stops. Only the lens's transform changes, so nothing reflows. ----
+  let stretchLimit = 0.12;
+  let lastLens: { offset: number; time: number } | undefined;
+  let stretchIdle = 0;
+  const stretch = createSpring(
+    0,
+    (amount) => {
+      if (Math.abs(amount) < 0.001) {
+        lens.style.removeProperty('transform');
+        return;
+      }
+      const along = 1 + amount;
+      const across = 1 - amount * 0.5;
+      // Composes with the press and drag zoom, which use the separate `scale` property.
+      lens.style.transform = vertical() ? `scale(${across}, ${along})` : `scale(${along}, ${across})`;
+    },
+    { response: 0.3, dampingRatio: 0.7, precision: 0.001 },
+  );
+  disposer.add(() => {
+    clearTimeout(stretchIdle);
+    stretch.set(0);
+  });
+  function followSpeed(offset: number): void {
+    if (!stretchLimit || reducedMotion.matches || lens.hidden) return;
+    const now = performance.now();
+    // Several updates in one frame would read as a huge speed; measure across at least most of a frame.
+    if (lastLens && now - lastLens.time < 8) return;
+    if (lastLens) {
+      const speed = Math.abs(offset - lastLens.offset) / ((now - lastLens.time) / 1000);
+      // Full stretch at about 1500 px/s, a brisk swipe across a tab bar. Smoothed, since pointer moves arrive
+      // unevenly, and written with the move itself rather than on a frame of its own, so it costs no extra style pass.
+      const goal = Math.min(stretchLimit, (speed / 1500) * stretchLimit);
+      stretch.set(stretch.value + (goal - stretch.value) * 0.4);
+    }
+    // A held finger sends no more moves: once the lens has been still for a moment it springs back to round. On a
+    // slow device "a moment" is a little longer than its own gap between updates.
+    const gap = lastLens ? now - lastLens.time : 0;
+    lastLens = { offset, time: now };
+    clearTimeout(stretchIdle);
+    stretchIdle = window.setTimeout(
+      () => {
+        lastLens = undefined;
+        stretch.to(0);
+      },
+      Math.max(80, gap * 1.5),
+    );
+  }
+
+  // ---- Zoom: the lens swells while pressed and more while dragged. Two springs (across and along) rather than a CSS
+  // transition, so a quick press, release and press again turns round from where it is instead of restarting. The
+  // sizes still come from `--lg-nav-lens-press-scale` and `--lg-nav-lens-drag-scale`, read only when the state changes. ----
+  const zoomStyle = (): void => {
+    const x = zoomX.value,
+      y = zoomY.value;
+    if (Math.abs(x - 1) < 0.001 && Math.abs(y - 1) < 0.001) lens.style.removeProperty('scale');
+    else lens.style.scale = `${x.toFixed(4)} ${y.toFixed(4)}`;
+  };
+  const zoomX = createSpring(1, zoomStyle, { response: 0.32, dampingRatio: 0.72, precision: 0.001 });
+  const zoomY = createSpring(1, zoomStyle, { response: 0.32, dampingRatio: 0.72, precision: 0.001 });
+  const zoomFrom = (property: string, fallback: [number, number]): [number, number] => {
+    const parts = getComputedStyle(lens).getPropertyValue(property).trim().split(/\s+/).map(Number);
+    if (!parts.length || parts.some((part) => !Number.isFinite(part) || part <= 0)) return fallback;
+    return [parts[0], parts[1] ?? parts[0]];
+  };
+  let zoomState = '';
+  const syncZoom = (): void => {
+    const state = nav.classList.contains('lg-navbar--dragging')
+      ? 'drag'
+      : nav.classList.contains('lg-navbar--pressed')
+        ? 'press'
+        : 'rest';
+    if (state === zoomState) return;
+    zoomState = state;
+    const [x, y] =
+      state === 'drag'
+        ? zoomFrom('--lg-nav-lens-drag-scale', [1.22, 1.38])
+        : state === 'press'
+          ? zoomFrom('--lg-nav-lens-press-scale', [1.08, 1.05])
+          : [1, 1];
+    // Reduce Motion keeps the lens its own size, as the stylesheet does.
+    if (reducedMotion.matches) {
+      zoomX.set(1);
+      zoomY.set(1);
+      return;
+    }
+    zoomX.to(x);
+    zoomY.to(y);
+  };
+  const zoomWatch = new MutationObserver(syncZoom);
+  zoomWatch.observe(nav, { attributes: true, attributeFilter: ['class'] });
+  disposer.add(() => {
+    zoomWatch.disconnect();
+    zoomX.set(1);
+    zoomY.set(1);
+    lens.style.removeProperty('scale');
+  });
 
   // A bottom dock moves as rows shrink. Keep the lens in screen space during that spring
   // while ordinary reflow still measures relative to the navbar.
@@ -1413,6 +1514,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
         glass.push(...surfaces.filter((surface) => surface.parentElement === more!.host));
     }
     refraction?.sync(isEnabled ? glass : []);
+    rims.sync(isEnabled ? glass : []);
     fitEqualWidth();
     nav.classList.toggle('lg-navbar--free', freeSwipe());
     tint.update();
@@ -2142,7 +2244,16 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     else nav.style.setProperty('--lg-nav-background', background);
   }
 
-  function setLens({ style, accent, background, radius, blur, pressScale, dragScale }: NavbarLensOptions = {}): void {
+  function setLens({
+    style,
+    accent,
+    background,
+    radius,
+    blur,
+    pressScale,
+    dragScale,
+    stretch: gel,
+  }: NavbarLensOptions = {}): void {
     function cssScale(scale: NavbarLensScale | undefined): string | undefined {
       if (scale === undefined) return undefined;
       const axes = typeof scale === 'number' ? [scale] : scale;
@@ -2153,6 +2264,10 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
 
     if (blur !== undefined && (!Number.isFinite(blur) || blur < 0))
       throw new RangeError('Lens blur must be a non-negative finite number.');
+    if (gel !== undefined && (!Number.isFinite(gel) || gel < 0 || gel > 0.5))
+      throw new RangeError('Lens stretch must be between 0 and 0.5.');
+    stretchLimit = gel ?? 0.12;
+    if (!stretchLimit) stretch.set(0);
     const pressed = cssScale(pressScale);
     const dragging = cssScale(dragScale);
     if (style) lens.dataset.navbarLens = style;
@@ -3126,6 +3241,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
       clearRows();
       clearSectionWidths();
       refraction?.destroy();
+      rims.destroy();
       spring.stop();
       if (gesture && nav.hasPointerCapture(gesture.id)) nav.releasePointerCapture(gesture.id);
       items().forEach((button) => button.classList.remove('lg-navbar__preview'));

@@ -10,33 +10,84 @@ function svgElement<K extends keyof SVGElementTagNameMap>(
   return element;
 }
 
+/**
+ * How a piece of glass bends at its rim. `clear` squeezes a deep bevel toward the edge. `lens` bends light through a
+ * rounded rim by Snell's law; the live backdrop (Chromium) uses it. `fold` is a steeper rim that folds content over
+ * near the edge; bent copies of the backdrop (Safari, Firefox) use it, since their bounding-box filters are tuned for
+ * it.
+ */
+export type RimKind = 'clear' | 'lens' | 'fold';
+
 interface RimShape {
   rim: number;
   scale: number;
-  /** Clear glass squeezes the bevel toward the edge; tinted glass folds content in from the inside. */
-  bevel: boolean;
+  kind: RimKind;
+}
+
+// Tinted glass is modelled as a slab with a rounded rim: its height across the rim follows a squircle,
+// (1 - (1 - x)^4)^(1/4), which rises steeply at the edge and blends into the flat top without a crease. A ray
+// looking straight down bends at that surface by Snell's law (glass index 1.5) and travels on through the glass to
+// the backdrop, so it lands a little further in. That shift, in rim widths, is tabulated once here.
+const GLASS_INDEX = 1.5;
+/** The rim's height and the slab under it, in rim widths: larger glass is thicker and bends further. */
+const RIM_HEIGHT = 1;
+const SLAB = 0.5;
+const PROFILE_STEPS = 128;
+const squircle = (x: number) => (1 - (1 - x) ** 4) ** 0.25;
+
+function rimProfile(): Float64Array {
+  const table = new Float64Array(PROFILE_STEPS + 1);
+  const step = 1 / PROFILE_STEPS;
+  for (let i = 0; i <= PROFILE_STEPS; i++) {
+    // Central differences, held just inside [0, 1] where the squircle's slope is infinite.
+    const x = Math.min(1, Math.max(step / 4, i * step));
+    const a = Math.max(0, x - step / 4);
+    const b = Math.min(1, x + step / 4);
+    const slope = ((squircle(b) - squircle(a)) / (b - a)) * RIM_HEIGHT;
+    const incidence = Math.atan(slope);
+    const refracted = Math.asin(Math.sin(incidence) / GLASS_INDEX);
+    table[i] = Math.tan(incidence - refracted) * (squircle(x) * RIM_HEIGHT + SLAB);
+  }
+  table[PROFILE_STEPS] = 0;
+  return table;
+}
+let profile: Float64Array | undefined;
+
+/**
+ * @internal How far inward, in rim widths, tinted glass shows the backdrop at `x` across its rim (0 at the outer
+ * edge, 1 where the flat top begins). Exported for unit tests.
+ */
+export function rimBend(x: number): number {
+  profile ??= rimProfile();
+  const at = Math.min(1, Math.max(0, x)) * PROFILE_STEPS;
+  const i = Math.min(PROFILE_STEPS - 1, Math.floor(at));
+  return profile[i]! + (profile[i + 1]! - profile[i]!) * (at - i);
 }
 
 /** @internal Exported for unit tests. */
-export function rimShape(radius: number, clear: boolean): RimShape {
-  if (clear) {
+export function rimShape(radius: number, kind: RimKind): RimShape {
+  if (kind === 'clear') {
     // A deep bevel (most of a pill's half-height) whose content is pulled out toward the edge, so the backdrop
     // smears along the outline: roads follow the corners and a bar turns into streaks, like iOS sheets and tab bars.
     const rim = Math.max(6, Math.min(48, radius * 0.95));
-    return { rim, scale: Math.ceil(rim * 1.05), bevel: true };
+    return { rim, scale: Math.ceil(rim * 1.05), kind };
   }
   // A band about a third of the surface deep bends like a thick lens and mirrors the content; the center stays clear.
-  return { rim: Math.max(6, radius * 0.7), scale: Math.round(radius * 3), bevel: false };
+  if (kind === 'fold') return { rim: Math.max(6, radius * 0.7), scale: Math.round(radius * 3), kind };
+  // The rim covers most of the radius. Content near the edge is drawn in and squeezed, with a thin mirrored sliver
+  // right at the outline where the surface is steepest; the flat middle stays clear.
+  const rim = Math.max(6, radius * 0.8);
+  return { rim, scale: Math.ceil(2 * rim * rimBend(0)) + 1, kind };
 }
 
 /**
  * @internal The displacement map as RGBA pixels: red and green carry the x and y pull around 128, blue is 128 and
  * alpha 255. Exported for unit tests; `rimMap` turns it into an image.
  */
-export function rimPixels(width: number, height: number, corner: number, clear: boolean): Uint8ClampedArray {
+export function rimPixels(width: number, height: number, corner: number, kind: RimKind): Uint8ClampedArray {
   const data = new Uint8ClampedArray(width * height * 4);
   const radius = Math.max(4, Math.min(corner, width / 2, height / 2));
-  const { rim, scale, bevel } = rimShape(radius, clear);
+  const { rim, scale } = rimShape(radius, kind);
   // The map is symmetric about both axes, so only the top-left quadrant is computed and mirrored: pixel centres sit
   // on exact halves, so a mirrored pixel's offsets are exactly the negated ones and its value is bit-identical.
   // Between the rounded ends the offset along x is zero, so each row's middle is one value repeated.
@@ -73,14 +124,17 @@ export function rimPixels(width: number, height: number, corner: number, clear: 
       const length = Math.hypot(nx, ny);
       // Pixels the backdrop is pulled outward along the outline's normal (negative pulls inward).
       let outward: number;
-      if (bevel) {
+      if (kind === 'clear') {
         // Each pixel shows the backdrop from a flattened depth, so the whole bevel repeats a thin strip near the edge.
         const depth = Math.min(rim, Math.max(0, radius - length));
         outward = depth - rim * (depth / rim) ** 4;
-      } else {
+      } else if (kind === 'fold') {
         const edge = Math.min(1, Math.max(0, (length - radius + rim) / rim));
         // Convex profile: flat inside, steep at the edge, so content folds over near the rim.
         outward = (-(1 - Math.sqrt(1 - edge * edge)) * scale) / 2;
+      } else {
+        // Negative: the backdrop is drawn in from further inside.
+        outward = -rimBend((radius - length) / rim) * rim;
       }
       const unit = (outward * 255) / scale / (length || 1);
       const px = nx * unit;
@@ -95,13 +149,13 @@ export function rimPixels(width: number, height: number, corner: number, clear: 
   return data;
 }
 
-// Rim maps are pure functions of their size, corner and clearness. Bars, rows and More menus of the same size share
+// Rim maps are pure functions of their size, corner and kind. Bars, rows and More menus of the same size share
 // one, and a bar that resizes back and forth (compact, collapse) reuses the earlier map instead of redrawing it.
 const rimMaps = new Map<string, string>();
 const RIM_MAP_CACHE_SIZE = 24;
 
-function rimMap(width: number, height: number, corner: number, clear: boolean): string | null {
-  const key = `${width}x${height}r${corner}${clear ? 'c' : 't'}`;
+function rimMap(width: number, height: number, corner: number, kind: RimKind): string | null {
+  const key = `${width}x${height}r${corner}${kind}`;
   const cached = rimMaps.get(key);
   if (cached) {
     // Most recently used last, so the oldest entry is evicted first.
@@ -109,7 +163,7 @@ function rimMap(width: number, height: number, corner: number, clear: boolean): 
     rimMaps.set(key, cached);
     return cached;
   }
-  const url = drawRimMap(width, height, corner, clear);
+  const url = drawRimMap(width, height, corner, kind);
   if (url) {
     rimMaps.set(key, url);
     if (rimMaps.size > RIM_MAP_CACHE_SIZE) rimMaps.delete(rimMaps.keys().next().value!);
@@ -117,17 +171,60 @@ function rimMap(width: number, height: number, corner: number, clear: boolean): 
   return url;
 }
 
-function drawRimMap(width: number, height: number, corner: number, clear: boolean): string | null {
+function drawRimMap(width: number, height: number, corner: number, kind: RimKind): string | null {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d');
   if (!context) return null;
   const image = context.createImageData(width, height);
-  image.data.set(rimPixels(width, height, corner, clear));
+  image.data.set(rimPixels(width, height, corner, kind));
   context.putImageData(image, 0, 0);
   return canvas.toDataURL();
 }
+
+/**
+ * The bend as filter primitives. Tinted glass disperses a little, like real glass: blue bends slightly more than
+ * red, so the three channels are displaced by slightly different amounts and recombined. Where the map is neutral
+ * (the flat middle) they line up again, so the fringe only shows along the rim. Clear glass already smears its
+ * rim and gets one plain displacement.
+ */
+function dispersed(scale: number, clear: boolean): SVGElement[] {
+  const bend = (amount: number, result: string) =>
+    svgElement('feDisplacementMap', {
+      in: 'SourceGraphic',
+      in2: 'rim',
+      xChannelSelector: 'R',
+      yChannelSelector: 'G',
+      scale: amount,
+      result,
+    });
+  if (clear) return [bend(scale, 'bent')];
+  // Keep one channel of each displaced copy at full opacity, then add them back together. A screen blend of
+  // copies that don't share a channel is an exact sum.
+  const only = (channel: number, from: string, result: string) =>
+    svgElement('feColorMatrix', {
+      in: from,
+      type: 'matrix',
+      result,
+      values: [0, 1, 2]
+        .map((row) => [0, 1, 2, 3, 4].map((column) => (row === channel && column === row ? 1 : 0)).join(' '))
+        .concat('0 0 0 1 0')
+        .join(' '),
+    });
+  return [
+    bend(scale * (1 - DISPERSION), 'red'),
+    only(0, 'red', 'r'),
+    bend(scale, 'green'),
+    only(1, 'green', 'g'),
+    bend(scale * (1 + DISPERSION), 'blue'),
+    only(2, 'blue', 'b'),
+    svgElement('feBlend', { in: 'r', in2: 'g', mode: 'screen', result: 'rg' }),
+    svgElement('feBlend', { in: 'rg', in2: 'b', mode: 'screen' }),
+  ];
+}
+/** How much more blue bends than green, and red less, as a share of the bend. */
+const DISPERSION = 0.06;
 
 const filterProperty = '--lg-nav-refraction-filter';
 const blurProperty = '--lg-nav-blur';
@@ -343,13 +440,14 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
         Math.min(parseFloat(getComputedStyle(target).borderTopLeftRadius) || Infinity, width / 2, height / 2),
       );
       if (width !== layer.width || height !== layer.height || radius !== layer.radius || clear !== layer.clear) {
-        const map = rimMap(width, height, radius, clear);
+        const kind: RimKind = clear ? 'clear' : layer.copy ? 'fold' : 'lens';
+        const map = rimMap(width, height, radius, kind);
         if (!map) continue;
         layer.width = width;
         layer.height = height;
         layer.radius = radius;
         layer.clear = clear;
-        const scale = rimShape(radius, clear).scale;
+        const scale = rimShape(radius, kind).scale;
         if (layer.copy) void buildCopyFilter(layer, map, width, height, scale);
         else {
           const pad = Math.ceil(radius * 1.7);
@@ -363,13 +461,7 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
           }
           layer.filter.replaceChildren(
             svgElement('feImage', { href: map, x: 0, y: 0, width, height, preserveAspectRatio: 'none', result: 'rim' }),
-            svgElement('feDisplacementMap', {
-              in: 'SourceGraphic',
-              in2: 'rim',
-              xChannelSelector: 'R',
-              yChannelSelector: 'G',
-              scale,
-            }),
+            ...dispersed(scale, clear),
           );
         }
       }

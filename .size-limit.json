@@ -11,6 +11,6 @@
     "path": "dist/navbar.css",
     "rolldown": false,
     "gzip": true,
-    "limit": "8 kB"
+    "limit": "9.5 kB"
   }
 ]
