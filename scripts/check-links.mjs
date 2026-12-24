@@ -9,7 +9,6 @@ const files = [
   'CHANGELOG.md',
   'CONTRIBUTING.md',
   'docs/api.md',
-  'docs/mockups/README.md',
   '.github/pull_request_template.md',
 ].filter(existsSync);
 const external = process.argv.includes('--external');

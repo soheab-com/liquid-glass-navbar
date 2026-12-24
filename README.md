@@ -1,19 +1,10 @@
-# Liquid Glass Navbar
+![Liquid Glass Navbar: a thick glass tab bar over a photo of cliffs, its highlight swollen over the heart](site/src/brand/social.jpg)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/branding/after-dark/banner-name.webp">
-  <img src="docs/branding/field-notes/banner-name.webp" alt="Liquid Glass Navbar with the Map tab selected and a line refracting through the glass">
-</picture>
+# Liquid Glass Navbar
 
 A glass tab bar for the web, in the style of iOS. You write the buttons, it adds the glass, the sliding highlight and the swipe gesture. It's plain TypeScript and CSS, so it works with any framework or none.
 
-**[Read the docs](https://soheab.com/navbar-builder/docs/)**: every option and method, with live examples you can change and the code that runs them.
-**[Try the builder](https://soheab.com/navbar-builder/)**: design a bar, see it on a phone, tablet or desktop, and copy the code.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/mockups/showcase-dark.gif">
-  <img src="docs/mockups/showcase.gif" alt="Tapping between tabs, then dragging the highlight across the bar: it swells into a bubble, highlights the nearest tab, stretches past the first tab and springs back">
-</picture>
+**[Start page](https://soheab.com/liquid-glass-navbar/)**, **[docs you can play with](https://soheab.com/liquid-glass-navbar/docs/)** and a **[builder](https://soheab.com/liquid-glass-navbar/builder/)** that writes the code for you. It has siblings: [Liquid Glass Sheet](https://github.com/soheab-com/liquid-glass-sheet) and [Flickroll](https://github.com/soheab-com/flickroll).
 
 ## Install
 
@@ -83,23 +74,13 @@ If every tab is its own page, use links instead of buttons: `<a href="/schedule"
 - Badges, compact while scrolling, context actions, and adaptive contrast over the page behind it.
 - Keyboard, screen reader, Reduce Motion and Reduce Transparency support.
 
-Everything is explained, with live examples, in the [docs](https://soheab.com/navbar-builder/docs/):
-[quick start](https://soheab.com/navbar-builder/docs/#quick-start),
-[options](https://soheab.com/navbar-builder/docs/#options),
-[methods](https://soheab.com/navbar-builder/docs/#methods),
-[TypeScript types](https://soheab.com/navbar-builder/docs/#types),
-[HTML attributes](https://soheab.com/navbar-builder/docs/#attributes) and
-[CSS variables](https://soheab.com/navbar-builder/docs/#css).
-
-## Feature showcase
-
-![Glass in motion. A diagonal line refracts through the glass, the lens follows a swipe, and an icon grows on hover.](docs/branding/after-dark/banner-features.webp)
-
-![Navigation that adapts. A vertical rail separates Settings, a chevron folds away a filter row, and More reveals one row's hidden tabs.](docs/branding/field-notes/banner-features.webp)
-
-![Actions where you need them. Counts and dots appear beside an open Create menu, a Back button accompanies temporary actions, and keyboard focus moves independently of selection in a right-to-left navbar.](docs/branding/sea-glass/banner-features.webp)
-
-See each state at full size in the [mockup gallery](docs/mockups/README.md).
+Everything is explained, with live examples, in the [docs](https://soheab.com/liquid-glass-navbar/docs/):
+[quick start](https://soheab.com/liquid-glass-navbar/docs/#quick-start),
+[options](https://soheab.com/liquid-glass-navbar/docs/#options),
+[methods](https://soheab.com/liquid-glass-navbar/docs/#methods),
+[TypeScript types](https://soheab.com/liquid-glass-navbar/docs/#types),
+[HTML attributes](https://soheab.com/liquid-glass-navbar/docs/#attributes) and
+[CSS variables](https://soheab.com/liquid-glass-navbar/docs/#css).
 
 ## Jump on hover
 
@@ -111,7 +92,7 @@ mountLiquidGlassNavbar(nav, {
 });
 ```
 
-`delay` defaults to zero in milliseconds. Set `keep: true` to leave the page at the previewed position, or `swipe: false` to preview only with a hovering pointer. Add `data-navbar-no-hover` to opt an item or section out. For button tabs or custom destinations, supply `onPreview(item)` and optionally `onPreviewEnd()` to manage your own preview. The built-in behavior only scrolls to IDs in the current document. Give two bars the same `group` value to preview and select across them in one swipe. Try it in the [hosted docs](https://soheab.com/navbar-builder/docs/#hover-navigation), or locally in [tests/hover-navigation.html](tests/hover-navigation.html) with `npm run demo` running.
+`delay` defaults to zero in milliseconds. Set `keep: true` to leave the page at the previewed position, or `swipe: false` to preview only with a hovering pointer. Add `data-navbar-no-hover` to opt an item or section out. For button tabs or custom destinations, supply `onPreview(item)` and optionally `onPreviewEnd()` to manage your own preview. The built-in behavior only scrolls to IDs in the current document. Give two bars the same `group` value to preview and select across them in one swipe. Try it in the [hosted docs](https://soheab.com/liquid-glass-navbar/docs/#hover-navigation), or locally in [tests/hover-navigation.html](tests/hover-navigation.html) with `npm run demo` running.
 
 ## Swipe on an item
 
@@ -159,7 +140,7 @@ mountLiquidGlassNavbar(nav, {
 
 To guide the finger while it moves, `onItemSwipeProgress(item, progress)` reports `{ direction, distance, progress, ready }` on each move, where `progress` runs from 0 to 1 toward the needed distance and `ready` means letting go now would call `onItemSwipe`. It ends with `null`. Or set `itemSwipe: { indicator: true }` for a built-in arrow that points from the item in the swipe's direction, grows with it, and turns solid once the swipe would count.
 
-A marked item uses `touch-action: none`, so a touch that starts on it can't scroll the page. The rest of the bar scrolls the page as usual. [Try it in the docs](https://soheab.com/navbar-builder/docs/#item-swipe).
+A marked item uses `touch-action: none`, so a touch that starts on it can't scroll the page. The rest of the bar scrolls the page as usual. [Try it in the docs](https://soheab.com/liquid-glass-navbar/docs/#item-swipe).
 
 ### Double tap
 
@@ -360,7 +341,7 @@ Every engine gets the same layout, lens, gestures and overflow. Only how the gla
 
 ## Code map
 
-- [Local API index](docs/api.md) — integration, public types, and instance methods. The hosted docs also have a [plain-text index](https://soheab.com/navbar-builder/docs/llms.txt).
+- [Local API index](docs/api.md) — integration, public types, and instance methods. The hosted docs also have a [plain-text index](https://soheab.com/liquid-glass-navbar/docs/llms.txt).
 - [src/index.ts](src/index.ts) — package entry point. It only re-exports.
 - [src/navbar.ts](src/navbar.ts) — the mounted navbar: selection, swipe gestures, layout, overflow, collapse, keyed updates, and `destroy()`.
 - [src/types.ts](src/types.ts) — public option, method, and item types.
@@ -390,9 +371,9 @@ npm run test:e2e   # end-to-end tests in Chromium, Firefox and WebKit (Playwrigh
 
 Run `npx playwright install` once to download the browsers.
 
-## The builder and docs
+## The site
 
-[site/](site) holds everything on [soheab.com/navbar-builder](https://soheab.com/navbar-builder/): the builder, the docs and the changelog page. It's built from the navbar in this repository, so the two can't drift apart.
+[site/](site) holds everything on [soheab.com/liquid-glass-navbar](https://soheab.com/liquid-glass-navbar/): the start page, the builder, the docs and the changelog page. It's built from the navbar in this repository, so the two can't drift apart.
 
 ```sh
 npm run build:site   # builds the navbar, then site/dist
@@ -400,6 +381,7 @@ npm run build:site   # builds the navbar, then site/dist
 
 - `site/dist/` is a static site. Building there puts it live where a server points at that folder; `OUT=some/dir node site/build.mjs` builds somewhere else first. Serve `index.html` files without caching and `assets/` (named by content) with long caching.
 - The docs' options, methods and types come from the navbar's own types. `{{api …}}` in [site/src/docs/index.html](site/src/docs/index.html) says which belong to a section; any that no section names are listed at the end by themselves. The changelog page is this repository's [CHANGELOG.md](CHANGELOG.md).
+- `npm run build:brand` draws the icon and banner again from [brand/scene.js](brand/scene.js), a small three.js scene. The photos come from Unsplash, with their photographers in [brand/photos/credits.json](brand/photos/credits.json), and the Funnel typeface is under the OFL.
 - Custom CSS in the builder can arrive through a shared link, so it's untrusted. The browser parses it, only style rules are kept, rules with `url()`, `@import` or escapes are dropped, and the rest is scoped to the navbar. Serve the builder with a Content Security Policy that blocks other origins too.
 
 ## Changelog

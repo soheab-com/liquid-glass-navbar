@@ -11,8 +11,8 @@ Supply a nav element containing buttons or `<a href="…">` items. Mark the star
 
 | Task | Start here |
 | --- | --- |
-| Configure a navbar | `LiquidGlassNavbarOptions` in [src/types.ts](../src/types.ts) and the [options reference](https://soheab.com/navbar-builder/docs/#options) |
-| Update an existing instance | `LiquidGlassNavbar` in [src/types.ts](../src/types.ts) and the [methods reference](https://soheab.com/navbar-builder/docs/#methods) |
+| Configure a navbar | `LiquidGlassNavbarOptions` in [src/types.ts](../src/types.ts) and the [options reference](https://soheab.com/liquid-glass-navbar/docs/#options) |
+| Update an existing instance | `LiquidGlassNavbar` in [src/types.ts](../src/types.ts) and the [methods reference](https://soheab.com/liquid-glass-navbar/docs/#methods) |
 | Set selection programmatically | `navbar.select(item)` updates selection without firing `onSelect` |
 | Collapse numbered rows | `collapsible`, `setCollapsed(value)`, `collapsed`, `onCollapse`, `onCollapseEnd`, `onResize`, `data-navbar-collapsed-current` |
 | Hide or reconcile content | `setItemHidden(item, hidden)`, `update(replacementNav, options)` (including `layout`, `maxRows`, `collapsible`), `data-navbar-key`, `warnOnMultipleCurrent` |
@@ -29,7 +29,7 @@ Supply a nav element containing buttons or `<a href="…">` items. Mark the star
 | Keyboard | `keyboardNavigation`, `reorderable`, `reorderAnnouncement`, and `--lg-nav-focus` |
 | Use from React or Vue | `useLiquidGlassNavbar` from `@soheab-com/liquid-glass-navbar/react` or `/vue` |
 | Unmount | Call `navbar.destroy()` when disposing of the instance |
-| Configure markup or styling | [HTML attributes](https://soheab.com/navbar-builder/docs/#attributes), [CSS variables](https://soheab.com/navbar-builder/docs/#css), and [src/navbar.css](../src/navbar.css) |
+| Configure markup or styling | [HTML attributes](https://soheab.com/liquid-glass-navbar/docs/#attributes), [CSS variables](https://soheab.com/liquid-glass-navbar/docs/#css), and [src/navbar.css](../src/navbar.css) |
 | See full examples | [Configurable demo](../examples/demo.ts) and [feature examples](../examples/features.ts) |
 
-See the [multi-row integration guide](../README.md#multi-row-navigation) for typed configuration examples and the catalog demo. The [mockup gallery](mockups/README.md) shows the rendered layouts, gestures, popovers, and keyboard focus states.
+See the [multi-row integration guide](../README.md#multi-row-navigation) for typed configuration examples and the catalog demo.

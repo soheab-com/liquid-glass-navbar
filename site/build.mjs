@@ -1,4 +1,4 @@
-// Builds everything on soheab.com/navbar-builder, the builder and the docs, from the navbar in this repository.
+// Builds everything on soheab.com/liquid-glass-navbar, the start page, the builder and the docs, from the navbar in this repository.
 // `npm run build:site` builds the navbar first and writes site/dist. To try it elsewhere: `OUT=some/dir node site/build.mjs`.
 import * as esbuild from 'esbuild';
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
@@ -21,7 +21,8 @@ await mkdir(assets, { recursive: true });
 
 // Each page: its script entry, its HTML template, and where the HTML goes.
 const pages = [
-  { entry: 'src/app.ts', template: 'src/index.html', html: 'index.html' },
+  { entry: 'src/start/start.ts', template: 'src/start/index.html', html: 'index.html' },
+  { entry: 'src/app.ts', template: 'src/index.html', html: 'builder/index.html' },
   { entry: 'src/docs/docs.ts', template: 'src/docs/index.html', html: 'docs/index.html' },
   // No script of its own: only the docs' stylesheet.
   { entry: 'src/docs/docs.ts', template: 'src/docs/changelog-page.html', html: 'docs/changelog/index.html' },
@@ -36,7 +37,7 @@ const result = await esbuild.build({
   format: 'esm',
   target: 'es2022',
   outdir: assets,
-  loader: { '.jpg': 'file' },
+  loader: { '.jpg': 'file', '.webp': 'file', '.woff2': 'file' },
   entryNames: '[name]-[hash]',
   chunkNames: '[name]-[hash]',
   metafile: true,
@@ -106,6 +107,7 @@ for (const page of pages) {
   await writeFile(target, html);
 }
 
+for (const name of ['icon.svg', 'icon-180.png', 'icon-512.png', 'social.jpg']) await copyFile(`src/brand/${name}`, path.join(out, name));
 await copyFile('src/docs/theme-bootstrap.js', path.join(out, 'docs/theme-bootstrap.js'));
 // The settings page of the earlier docs.
 await mkdir(path.join(out, 'docs/settings'), { recursive: true });
