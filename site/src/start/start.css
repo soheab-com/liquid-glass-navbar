@@ -7,6 +7,9 @@ main { position: fixed; inset: 0; }
 .words { position: relative; padding: max(clamp(28px, 6vw, 64px), calc(env(safe-area-inset-top, 0px) + 20px)) clamp(20px, 5vw, 64px) 0; }
 h1 { max-width: 12ch; margin: 0; font: 700 clamp(46px, 9.4vw, 116px)/.96 Funnel, system-ui, sans-serif; letter-spacing: -.035em; text-wrap: balance; }
 .words p { max-width: 24em; margin: 14px 0 0; font: 550 clamp(17px, 1.9vw, 24px)/1.35 Funnel, system-ui, sans-serif; }
+.words .family { margin-top: 4px; font-size: 16px; font-weight: 600; }
+.family a { display: inline-block; padding: 11px 0; color: inherit; text-underline-offset: 4px; }
+.family a:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; border-radius: 4px; }
 @media (min-width: 900px) { h1 { max-width: none; } }
 .hint { position: fixed; left: 0; right: 0; bottom: calc(max(26px, env(safe-area-inset-bottom)) + 76px); margin: 0; color: #fff; font: 600 17px/1 Funnel, system-ui, sans-serif; text-align: center; text-shadow: 0 1px 10px rgb(0 20 30 / .7); pointer-events: none; }
 #bar { --lg-nav-offset: 26px; --lg-nav-accent: #8a1710; color: #12313a; }
