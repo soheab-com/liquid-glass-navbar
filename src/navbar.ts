@@ -1326,6 +1326,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     } finally {
       updating = false;
     }
+    forgetRemoved();
     syncNow(!before);
     if (before) glide(before);
     if (focusWasInside && focused instanceof HTMLElement) {
@@ -1651,6 +1652,15 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     }
     spring.set(1);
     spring.to(0);
+  }
+
+  /** Drop the springs of icons that an update replaced, so their elements can be freed. */
+  function forgetRemoved(): void {
+    for (const [icon, spring] of bounces) {
+      if (icon.isConnected) continue;
+      spring.stop();
+      bounces.delete(icon);
+    }
   }
 
   function markCurrent(button: NavbarItem): void {
