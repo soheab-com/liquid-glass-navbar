@@ -428,8 +428,12 @@ export function mountSiteBar(base: string, page: 'docs' | 'settings', initial: S
     const distance = edge === 'bottom' ? innerHeight - box.top : edge === 'top' ? box.bottom : edge === 'left' ? box.right : innerWidth - box.left;
     for (const side of ['top', 'bottom', 'left', 'right'] as const) if (side !== edge) subNav.style.removeProperty(side);
     subNav.style.setProperty(edge, `${Math.round(distance + 10)}px`);
-    subNav.style.setProperty('--lg-nav-offset', `${settings.offset}px`);
-    sub?.sync();
+    // Only the bar's side margins decide what fits; its distance from the edge changes on every frame of a compact.
+    const offset = `${settings.offset}px`;
+    if (subNav.style.getPropertyValue('--lg-nav-offset') !== offset) {
+      subNav.style.setProperty('--lg-nav-offset', offset);
+      sub?.sync();
+    }
     measureRoom();
   }
 
@@ -474,6 +478,7 @@ export function mountSiteBar(base: string, page: 'docs' | 'settings', initial: S
         if (item) main?.select(item);
         const leaving = subNav;
         const leavingBar = sub;
+        if (leaving) sizeWatch.unobserve(leaving);
         slideFrom = groups.indexOf(next) > previous ? 1 : -1;
         sub = undefined;
         subNav = undefined;
