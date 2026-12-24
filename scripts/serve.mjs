@@ -14,6 +14,7 @@ const ctx = await context({
     'tests/catalog-rows.ts',
     'tests/fixture.ts',
     'tests/glass.ts',
+    'tests/reflection.ts',
     'tests/react.ts',
     'tests/vue.ts',
   ],

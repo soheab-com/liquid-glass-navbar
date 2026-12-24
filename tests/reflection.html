@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light from around the glass</title>
+<link rel="stylesheet" href="../src/navbar.css">
+<style>
+  body { margin: 0; font: 16px/1.4 system-ui; display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+  .scene { position: relative; height: 330px; overflow: hidden; }
+  .dark { color-scheme: dark; background: #000; color: #eee; }
+  .light { color-scheme: light; background: #eef0f4; color: #222; }
+  .card { position: absolute; left: 40px; right: 100px; top: 16px; height: 140px; border-radius: 30px; }
+  .sky { background: linear-gradient(90deg, #f3efe9, #2f7fd6 45%, #0a4fa8); }
+  .fire { background: linear-gradient(90deg, #ff5b3c, #ffc93c 50%, #2fc97a); }
+  .scene nav { position: absolute !important; left: 30px; top: 180px; display: flex; }
+</style>
+<div class="scene dark"><div class="card sky"></div><nav aria-label="Dark, sky"></nav></div>
+<div class="scene dark"><div class="card fire"></div><nav aria-label="Dark, fire"></nav></div>
+<div class="scene light"><div class="card sky"></div><nav aria-label="Light, sky"></nav></div>
+<div class="scene light"><div class="card fire"></div><nav aria-label="Light, fire"></nav></div>
+<script type="module" src="./reflection.js"></script>
+</html>

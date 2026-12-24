@@ -27,7 +27,7 @@ Or install a tagged version straight from GitHub:
 npm install 'git+https://github.com/soheab-com/liquid-glass-navbar.git#v1.1.0'
 ```
 
-It adds about 27 kB of JavaScript (minified and gzipped) and 9 kB of CSS (gzipped), with no dependencies. CI fails if either grows past its budget (`npm run size`).
+It adds about 32 kB of JavaScript (minified and gzipped) and 10.5 kB of CSS (gzipped), with no dependencies. CI fails if either grows past its budget (`npm run size`).
 
 The package ships compiled ES modules with TypeScript declarations, so the JavaScript works without a bundler. Importing it is safe during server rendering: it only touches the DOM when you mount a navbar. You still need to load the stylesheet, either through your bundler (`import '@soheab-com/liquid-glass-navbar/navbar.css'`) or with a `<link>`:
 
@@ -297,12 +297,37 @@ Options are read when the bar mounts. Callbacks always call the latest version, 
 
 ## How the glass looks
 
-- **Bending.** In Chromium the glass bends the live page behind it. Its rim is modelled as a rounded slab of glass (index 1.5) whose edge follows a squircle: light looking down through the rim bends by Snell's law, so content near the edge is drawn in and squeezed, a narrow band at the very edge shows it mirrored, and the flat middle stays clear. Blue bends a little more than red, so the rim shows a faint colour fringe; where the glass is flat the colours line up again. Safari and Firefox bend a copy of the elements you mark (see [Browser support](#browser-support)).
-- **Light.** Each piece of glass has a lit rim: a sharp highlight on the edge facing the light, a fainter one opposite where the light leaves the glass, a sheen on the lit side and a little shade on the far side. Set `--lg-nav-light-angle` (a CSS angle, where `0deg` is light from the top; `-35deg` by default, from the upper left) to move the light, `--lg-nav-highlight` for its colour and `--lg-nav-depth` for the shade. The rim sits above the tint, so it stays bright however much tint the glass has.
-- **Shadow.** A tight contact shadow and a soft ambient one lift the bar off the page. Over busy content (text or images behind the glass, or a `busy` backdrop) a third shadow adds separation. `--lg-nav-shadow` sets its colour.
-- **The lens.** At rest the selected item sits on a soft pill with a light accent fill and the same lit rim. While you drag it, it swells into a clear bubble with a faint coloured rim and stretches with its speed.
-- **Dark mode.** A page that supports dark mode (`color-scheme: dark`, or `light dark` with a dark system setting) gets smoky dark glass, a dimmer rim, deeper shadows and a lighter accent. Each colour still yields to its `--lg-nav-*` variable. Pages without a `color-scheme` keep the light glass. With `contrast` turned on, the glass also turns smoky over regions marked dark, whatever the page's scheme.
+- **Bending.** In Chromium the glass bends the live page behind it. Its rim is modelled as a rounded slab of glass (index 1.5) whose edge follows a squircle: light looking down through the rim bends by Snell's law, so content near the edge is drawn in and squeezed, a narrow band at the very edge shows it mirrored, and the flat middle stays clear. Blue bends a little more than red, so the rim shows a faint colour fringe; where the glass is flat the colours line up again. What shows through is diffused a little, and more over busy content, so text behind the bar doesn't compete with the labels, while colours pass through. Safari and Firefox bend a copy of the elements you mark (see [Browser support](#browser-support)).
+- **Light.** Each piece of glass has a lit rim: a sharp highlight on the edge facing the light, a fainter one opposite where the light leaves the glass, a sheen on the lit side and a little shade on the far side. Set `--lg-nav-light-angle` (a CSS angle; `0deg`, the default, is light from the top and `-35deg` from the upper left) to move the light, `--lg-nav-highlight` for its colour and `--lg-nav-depth` for the shade. The rim sits above the tint, so it stays bright however much tint the glass has.
+- **Reflections.** The rim also picks up light from what lies around the glass, up to about 50px past its edge: under a blue photo the top edge glows blue, and a round button lights up on the side that faces it. Chromium mirrors the live surroundings. Safari and Firefox sample the colours there a few times a second (images from your own site, or served with CORS headers, backgrounds and gradients). `glass: { reflection: 0 }` turns it off.
+- **Styles.** `glass: { style }` picks `'regular'` (iOS's default), `'clear'` or `'tinted'`, like the Liquid Glass slider in iOS 27. In dark mode their tint and blur are matched to a screen recording of that slider; the light versions are their counterparts by eye.
+- **Edge and shadow.** A dark hairline around the glass separates it from the page, also on plain white; `--lg-nav-edge` sets its colour. A tight contact shadow and a soft ambient one lift the bar a little. Over busy content (text or images behind the glass, or a `busy` backdrop) a third shadow adds separation. `--lg-nav-shadow` sets its colour.
+- **The lens.** At rest the selected item sits on a neutral pill, a little darker than the glass, and only the icon and label take the accent colour. Set `lens: { accent }` to tint the pill and give it a ring. While you drag it, it swells into a clear bubble with a faint coloured rim and stretches with its speed.
+- **Dark mode.** A page that supports dark mode (`color-scheme: dark`, or `light dark` with a dark system setting) gets graphite glass, a dimmer rim, deeper shadows and a lighter accent. Each colour still yields to its `--lg-nav-*` variable. Pages without a `color-scheme` keep the light glass. With `contrast` turned on, the glass also turns smoky over regions marked dark, whatever the page's scheme.
 - **Accessibility settings.** Increase Contrast drops the light play on the rim along with the other changes below, and forced colours drop it entirely.
+
+### Adjust the glass
+
+```ts
+const navbar = mountLiquidGlassNavbar(nav, {
+  glass: { style: 'clear', bend: 1.4, reflection: 0.8 },
+});
+navbar.setGlass({ style: 'tinted', lightAngle: -35 }); // options you leave out go back to their defaults
+```
+
+| Option | Range | Default | What it does |
+| --- | --- | --- | --- |
+| `style` | `'clear'`, `'regular'`, `'tinted'` | `'regular'` | The tint and blur together. An explicit `transparency` sets the tint instead. |
+| `blur` | 0 to 60 px | per style | How much the glass blurs what's behind it. Safari and Firefox keep a bent copy sharp and ignore it there. |
+| `bend` | 0 to 2 | 1 | How strongly the rim bends the backdrop. |
+| `dispersion` | 0 to 4 | 1 | The colour fringe along the rim. Chromium only. |
+| `reflection` | 0 to 1 | 1 | Light from around the glass in its rim. |
+| `gloss` | 0 to 1 | 1 | How bright the lit rim is. |
+| `lightAngle` | degrees | 0 | Where the rim's light comes from. |
+
+### Labels
+
+On Apple devices the labels use San Francisco, the system font. Its licence doesn't allow using it as a web font, so elsewhere the bar uses [Inter](https://rsms.me/inter/), its closest open relative, if your page loads it or the device has it, and then the system font. Set `--lg-nav-font` for another font, and `--lg-nav-label-size`, `--lg-nav-label-weight` and `--lg-nav-label-tracking` for its size (`.66rem`), weight (`500`) and letter spacing (`.01em`). Text and icons have no outline; only glass you can see straight through (`style: 'clear'`, or a `transparency` of 60 or more) gives them a soft glow to stay readable.
 
 ## Keyboard, right-to-left and accessibility settings
 
@@ -312,6 +337,20 @@ Options are read when the bar mounts. Callbacks always call the latest version, 
 - **Reduce Motion** swaps springs for immediate changes. Springs also settle straight away when the page is hidden. **Reduce Transparency** turns off blur and refraction.
 - **Increase Contrast** (`prefers-contrast: more`) makes the surface nearly opaque, draws a solid rim and a thicker lens ring, uses full-strength labels, and underlines the current tab's label.
 - **Forced colours** (Windows High Contrast and similar) draws the bar with system colours: a `CanvasText` outline, a `Highlight` lens and `HighlightText` for the selected item.
+
+## Performance
+
+The glass only works when something changes. What's behind the bar is sampled about seven times a second while the page scrolls, and not at all for a bar that is off screen. A resizing bar stretches the bend it has and draws an exact one once it settles.
+
+`quality` sets how much work the glass may do, read when the bar mounts:
+
+| Value | Effect |
+| --- | --- |
+| `'auto'` (default) | `reduced` on devices that report 2 GB of memory or less, otherwise `full`. Only Chromium reports memory. |
+| `'full'` | Everything described above. |
+| `'reduced'` | One bending pass instead of three (no colour fringe), no reflections, no blur inside the dragged lens, and fewer samples while scrolling. |
+
+For a page with many bars, or one aimed at older phones, pass `quality: 'reduced'`.
 
 ## Browser support
 

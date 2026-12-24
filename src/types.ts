@@ -151,6 +151,28 @@ export interface NavbarLensOptions {
   stretch?: number;
 }
 
+/** How the glass itself looks. Leave anything out to keep the stylesheet's default. */
+export interface NavbarGlassOptions {
+  /**
+   * `regular` (the default) blurs a little and lets colours through, like iOS at its default setting. `clear` shows
+   * the page almost sharp, and `tinted` blurs it to a wash of colour under a stronger tint, like the two ends of the
+   * Liquid Glass slider in iOS 27. An explicit `transparency` sets the tint instead.
+   */
+  style?: 'clear' | 'regular' | 'tinted';
+  /** How much the glass blurs what's behind it, in px. The styles use about 0.6, 2 and 10. */
+  blur?: number;
+  /** How strongly the rim bends the backdrop, as a share of the usual bend: 0 is flat, 1 the default, up to 2. */
+  bend?: number;
+  /** How much the rim splits colours, as a share of the usual amount: 0 is none, 1 the default, up to 4. Chromium only. */
+  dispersion?: number;
+  /** How much light from around the glass shows in its rim, from 0 to 1 (the default). */
+  reflection?: number;
+  /** How bright the lit rim is, from 0 to 1 (the default). */
+  gloss?: number;
+  /** Where the rim's light comes from, in degrees: 0 (the default) is from the top, -35 from the upper left. */
+  lightAngle?: number;
+}
+
 /** The direction of a swipe that starts on an item marked `data-navbar-item-swipe`. */
 export type NavbarSwipeDirection = 'up' | 'down' | 'left' | 'right';
 
@@ -237,8 +259,16 @@ export interface LiquidGlassNavbarOptions {
    * Pass false to use native blur instead of copied refraction in Safari. Chromium bends the live page and ignores this.
    */
   refractionSources?: RefractionSources | false;
+  /**
+   * How much work the glass may do, read when the bar mounts. `reduced` bends the backdrop in one pass instead of
+   * three (no colour fringe at the rim), leaves out the reflections and the blur inside a dragged lens, and checks what's behind the bar
+   * less often while scrolling. `auto`, the default, reduces it on devices that report 2 GB of memory or less.
+   */
+  quality?: 'auto' | 'full' | 'reduced';
   colors?: NavbarColors;
   lens?: NavbarLensOptions;
+  /** The glass itself: its style, blur, bend, colour fringe, reflections and light. Change it later with `setGlass`. */
+  glass?: NavbarGlassOptions;
   /** Preview same-page destinations while hovering or swiping. Off by default. */
   hoverNavigation?: boolean | NavbarHoverOptions;
   reorderable?: boolean;
@@ -333,6 +363,8 @@ export interface LiquidGlassNavbar {
   refreshColors(): void;
   /** Change the lens appearance. Omit options to use the stylesheet defaults. */
   setLens(options?: NavbarLensOptions): void;
+  /** Change the glass. Options you leave out go back to their defaults. */
+  setGlass(options?: NavbarGlassOptions): void;
   setCollapsed(collapsed: boolean): void;
   readonly collapsed: boolean;
   setItemHidden(item: NavbarItem, hidden: boolean): void;

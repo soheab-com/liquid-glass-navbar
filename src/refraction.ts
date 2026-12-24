@@ -14,9 +14,9 @@ function svgElement<K extends keyof SVGElementTagNameMap>(
  * How a piece of glass bends at its rim. `clear` squeezes a deep bevel toward the edge. `lens` bends light through a
  * rounded rim by Snell's law; the live backdrop (Chromium) uses it. `fold` is a steeper rim that folds content over
  * near the edge; bent copies of the backdrop (Safari, Firefox) use it, since their bounding-box filters are tuned for
- * it.
+ * it. `mirror` isn't a bend but a reflection: each point shows what lies the same way outside the glass.
  */
-export type RimKind = 'clear' | 'lens' | 'fold';
+export type RimKind = 'clear' | 'lens' | 'fold' | 'mirror';
 
 interface RimShape {
   rim: number;
@@ -64,6 +64,12 @@ export function rimBend(x: number): number {
   return profile[i]! + (profile[i + 1]! - profile[i]!) * (at - i);
 }
 
+/** How far past its edge the glass picks up light, in px. The stylesheet's `.lg-navbar__rim::after` is this much larger. */
+const REACH = 60;
+/** How far outward a point `depth` px inside the edge looks for the light it reflects. All look equally far past the
+ * edge, so light from content a little way off is brightest at the edge itself, as on iOS, and fades with the mask. */
+const reflectedFrom = (depth: number): number => depth + REACH - 12;
+
 /** @internal Exported for unit tests. */
 export function rimShape(radius: number, kind: RimKind): RimShape {
   if (kind === 'clear') {
@@ -73,6 +79,7 @@ export function rimShape(radius: number, kind: RimKind): RimShape {
     return { rim, scale: Math.ceil(rim * 1.05), kind };
   }
   // A band about a third of the surface deep bends like a thick lens and mirrors the content; the center stays clear.
+  if (kind === 'mirror') return { rim: radius, scale: Math.ceil(2 * reflectedFrom(radius)), kind };
   if (kind === 'fold') return { rim: Math.max(6, radius * 0.7), scale: Math.round(radius * 3), kind };
   // The rim covers most of the radius. Content near the edge is drawn in and squeezed, with a thin mirrored sliver
   // right at the outline where the surface is steepest; the flat middle stays clear.
@@ -132,6 +139,8 @@ export function rimPixels(width: number, height: number, corner: number, kind: R
         const edge = Math.min(1, Math.max(0, (length - radius + rim) / rim));
         // Convex profile: flat inside, steep at the edge, so content folds over near the rim.
         outward = (-(1 - Math.sqrt(1 - edge * edge)) * scale) / 2;
+      } else if (kind === 'mirror') {
+        outward = reflectedFrom(Math.max(0, radius - length));
       } else {
         // Negative: the backdrop is drawn in from further inside.
         outward = -rimBend((radius - length) / rim) * rim;
@@ -152,10 +161,13 @@ export function rimPixels(width: number, height: number, corner: number, kind: R
 // Rim maps are pure functions of their size, corner and kind. Bars, rows and More menus of the same size share
 // one, and a bar that resizes back and forth (compact, collapse) reuses the earlier map instead of redrawing it.
 const rimMaps = new Map<string, string>();
-const RIM_MAP_CACHE_SIZE = 24;
+const RIM_MAP_CACHE_SIZE = 32;
+
+const rimKey = (width: number, height: number, corner: number, kind: RimKind): string =>
+  `${width}x${height}r${corner}${kind}`;
 
 function rimMap(width: number, height: number, corner: number, kind: RimKind): string | null {
-  const key = `${width}x${height}r${corner}${kind}`;
+  const key = rimKey(width, height, corner, kind);
   const cached = rimMaps.get(key);
   if (cached) {
     // Most recently used last, so the oldest entry is evicted first.
@@ -185,11 +197,12 @@ function drawRimMap(width: number, height: number, corner: number, kind: RimKind
 
 /**
  * The bend as filter primitives. Tinted glass disperses a little, like real glass: blue bends slightly more than
- * red, so the three channels are displaced by slightly different amounts and recombined. Where the map is neutral
+ * red, so the three channels are displaced by slightly different amounts (`spread`) and recombined. Where the map is neutral
  * (the flat middle) they line up again, so the fringe only shows along the rim. Clear glass already smears its
- * rim and gets one plain displacement.
+ * rim and gets one plain displacement, and so does reduced quality: three displacement passes are the glass's largest
+ * GPU cost.
  */
-function dispersed(scale: number, clear: boolean): SVGElement[] {
+function dispersed(scale: number, spread: number): SVGElement[] {
   const bend = (amount: number, result: string) =>
     svgElement('feDisplacementMap', {
       in: 'SourceGraphic',
@@ -199,7 +212,7 @@ function dispersed(scale: number, clear: boolean): SVGElement[] {
       scale: amount,
       result,
     });
-  if (clear) return [bend(scale, 'bent')];
+  if (!spread) return [bend(scale, 'bent')];
   // Keep one channel of each displaced copy at full opacity, then add them back together. A screen blend of
   // copies that don't share a channel is an exact sum.
   const only = (channel: number, from: string, result: string) =>
@@ -213,11 +226,11 @@ function dispersed(scale: number, clear: boolean): SVGElement[] {
         .join(' '),
     });
   return [
-    bend(scale * (1 - DISPERSION), 'red'),
+    bend(scale * (1 - spread), 'red'),
     only(0, 'red', 'r'),
     bend(scale, 'green'),
     only(1, 'green', 'g'),
-    bend(scale * (1 + DISPERSION), 'blue'),
+    bend(scale * (1 + spread), 'blue'),
     only(2, 'blue', 'b'),
     svgElement('feBlend', { in: 'r', in2: 'g', mode: 'screen', result: 'rg' }),
     svgElement('feBlend', { in: 'rg', in2: 'b', mode: 'screen' }),
@@ -226,11 +239,39 @@ function dispersed(scale: number, clear: boolean): SVGElement[] {
 /** How much more blue bends than green, and red less, as a share of the bend. */
 const DISPERSION = 0.06;
 
+/**
+ * The glass diffuses what it bends, a little more over busy content, so text behind the bar doesn't compete with the
+ * labels. The stylesheet multiplies this by the tint (.4 unless set), which gives iOS's 2px at its default setting.
+ */
+const DIFFUSION = 'var(--_lg-diffuse, calc(5px + 3px * var(--_lg-busy, 0)))';
+/** While the page scrolls or the bar resizes, what's behind the glass is sampled this often, in ms: hit-testing is too
+ * slow for every frame. */
+const CHECK_INTERVAL = 150;
+/**
+ * How long all the bars on a page together may hit-test per frame, in ms. One hit test takes microseconds on a small
+ * page but half a millisecond on a long one, and several times that on a phone, so a look spreads over frames there.
+ */
+const FRAME_BUDGET = 2;
+/**
+ * Where light from around the glass is sampled when it can't be mirrored: this far out, nearest first, at this many
+ * points along an edge.
+ */
+const LIGHT_DISTANCES = [16, 46];
+const LIGHTS = 5;
+let budgetFrame = 0;
+let budgetSpent = 0;
+
+/** A size that changes again within this time, in ms, is an animation: the rim map stretches until it settles. */
+const RESIZE_SETTLE = 120;
+
 const filterProperty = '--lg-nav-refraction-filter';
 const blurProperty = '--lg-nav-blur';
+const reflectionProperty = '--_lg-reflect';
 
 interface RefractionLayer {
   filter: SVGFilterElement;
+  /** Live backdrop only: reflects what's around the glass in its rim. The stylesheet blurs the surroundings elsewhere. */
+  mirror?: SVGFilterElement;
   /** Copy mode: the box inside the glass that clips to its shape and holds the bent copies. */
   copy?: HTMLElement;
   /** Bumped whenever the filter graph changes, because WebKit keeps serving cached output for an unchanged id. */
@@ -243,6 +284,17 @@ interface RefractionLayer {
   height: number;
   radius: number;
   clear: boolean;
+  /** When the size last changed, and whether the filter is stretched from another size's map until it settles. */
+  resizedAt: number;
+  stretched: boolean;
+  /** What `checkBehind` last wrote, so unchanged glass isn't restyled. */
+  look: string;
+}
+
+/** The clones inside one copy, and where they were last placed. */
+interface CopiedSources {
+  pairs: [source: Element, clone: HTMLElement][];
+  placed: string;
 }
 
 /** How the glass bends: the live backdrop, or a copy of the marked backdrop elements. */
@@ -272,13 +324,20 @@ export function refractionMode(): RefractionMode | undefined {
 /** Elements whose look the glass bends in copy mode. */
 export type RefractionSources = string | (() => Iterable<Element>);
 
-export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?: RefractionSources) {
+export function mountRefraction(
+  nav: HTMLElement,
+  mode: RefractionMode,
+  chosen?: RefractionSources,
+  reducedQuality = false,
+) {
   const sources = chosen ?? '[data-navbar-refract]';
   const assets = svgElement('svg', { 'aria-hidden': 'true', class: 'lg-navbar__refraction-assets' });
   const layers = new Map<HTMLElement, RefractionLayer>();
   const reduced = matchMedia('(prefers-reduced-transparency: reduce)');
   const listeners = new AbortController();
   let transparency: number | undefined;
+  let bending = 1;
+  let dispersion = 1;
   let pending = 0;
 
   function createLayer(target: HTMLElement): RefractionLayer {
@@ -293,7 +352,22 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
     });
     assets.append(filter);
     observer.observe(target);
-    const layer: RefractionLayer = { filter, version: 0, width: 0, height: 0, radius: 0, clear: false };
+    const layer: RefractionLayer = {
+      filter,
+      version: 0,
+      width: 0,
+      height: 0,
+      radius: 0,
+      clear: false,
+      resizedAt: -Infinity,
+      stretched: false,
+      look: '',
+    };
+    if (mode === 'backdrop' && !reducedQuality) {
+      layer.mirror = filter.cloneNode() as SVGFilterElement;
+      layer.mirror.id = `${id}-mirror`;
+      assets.append(layer.mirror);
+    }
     if (mode === 'copy') {
       layer.copy = document.createElement('span');
       layer.copy.className = 'lg-navbar__refraction-copy';
@@ -353,7 +427,7 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
     const filter = layer.flipped && layer.twin ? layer.twin : layer.filter;
     lensOf(layer.copy).style.filter = `url(#${filter.id})`;
   }
-  const clones = new Map<HTMLElement, [source: Element, clone: HTMLElement][]>();
+  const clones = new Map<HTMLElement, CopiedSources>();
 
   function fillCopy(copy: HTMLElement): void {
     const pairs: [Element, HTMLElement][] = [];
@@ -368,21 +442,43 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
       pairs.push([source, clone]);
     }
     frameOf(copy).replaceChildren(...pairs.map(([, clone]) => clone));
-    clones.set(copy, pairs);
+    clones.set(copy, { pairs, placed: '' });
   }
 
   // A scroll-driven animation would track iOS scrolling more closely, but Safari (iOS 27) then stops drawing the
   // filtered copy altogether, so the copy is moved straight from the scroll handler instead.
 
+  const onScreen = (box: DOMRect): boolean =>
+    box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth;
+
   function align(): void {
+    cancelAnimationFrame(aligning);
     aligning = 0;
     for (const [target, layer] of layers) {
-      if (!layer.copy) continue;
+      const copied = layer.copy && clones.get(layer.copy);
+      if (!copied?.pairs.length) continue;
       const box = target.getBoundingClientRect();
+      if (!onScreen(box)) continue;
+      const places = copied.pairs.map(([source]) => {
+        const rect = source.getBoundingClientRect();
+        const first = source.firstElementChild?.getBoundingClientRect();
+        return { rect, first, x: rect.left - box.left, y: rect.top - box.top };
+      });
+      // A fixed backdrop under a fixed bar never moves relative to it, however far the page scrolls. Leave the copy
+      // alone then: every move makes the browser run the whole filter again.
+      const placed = places
+        .map(({ rect, first, x, y }) =>
+          [x, y, rect.width, rect.height, first ? first.left - rect.left : 0, first ? first.top - rect.top : 0]
+            .map((value) => value.toFixed(2))
+            .join(),
+        )
+        .join(';');
+      if (placed === copied.placed) continue;
+      copied.placed = placed;
       layer.flipped = !layer.flipped;
       pointLens(layer);
-      for (const [source, clone] of clones.get(layer.copy) ?? []) {
-        const rect = source.getBoundingClientRect();
+      copied.pairs.forEach(([, clone], index) => {
+        const { rect, first, x, y } = places[index]!;
         const style = clone.style;
         // The filter makes the copy a containing block, so fixed sources are placed by hand like everything else.
         style.setProperty('position', 'absolute', 'important');
@@ -393,21 +489,15 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
         style.top = '0';
         style.width = `${rect.width}px`;
         style.height = `${rect.height}px`;
-        let x = rect.left - box.left;
-        let y = rect.top - box.top;
         style.translate = `${x}px ${y}px`;
         // The copy is its own formatting context, so a child margin that collapsed through the source's edge on the
         // page stays inside the copy and shifts its content. Line the first child up again to undo that.
-        const first = source.firstElementChild;
-        const copied = clone.firstElementChild;
-        if (first && copied) {
-          const want = first.getBoundingClientRect();
-          const got = copied.getBoundingClientRect();
-          x += want.left - got.left;
-          y += want.top - got.top;
-          if (x !== rect.left - box.left || y !== rect.top - box.top) style.translate = `${x}px ${y}px`;
-        }
-      }
+        const got = clone.firstElementChild?.getBoundingClientRect();
+        if (!first || !got) return;
+        const dx = first.left - got.left;
+        const dy = first.top - got.top;
+        if (dx || dy) style.translate = `${x + dx}px ${y + dy}px`;
+      });
     }
   }
 
@@ -416,60 +506,101 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
     if (!aligning) aligning = requestAnimationFrame(align);
   }
 
+  function fitRegion(filter: SVGFilterElement, start: number, width: number, height: number): void {
+    for (const [name, value] of Object.entries({ x: start, y: start, width, height }))
+      filter.setAttribute(name, String(value));
+  }
+
+  /** Fit the live-backdrop filters to a size. While that size animates, an earlier map is stretched over it. */
+  function fitFilter({ filter, mirror }: RefractionLayer, width: number, height: number, radius: number): void {
+    if (mirror) {
+      fitRegion(mirror, 0, width + 2 * REACH, height + 2 * REACH);
+      mirror.querySelector('feImage')?.setAttribute('width', String(width));
+      mirror.querySelector('feImage')?.setAttribute('height', String(height));
+    }
+    const pad = Math.ceil(radius * 1.7);
+    fitRegion(filter, -pad, width + 2 * pad, height + 2 * pad);
+    filter.firstElementChild?.setAttribute('width', String(width));
+    filter.firstElementChild?.setAttribute('height', String(height));
+  }
+
+  function shape(layer: RefractionLayer, width: number, height: number, radius: number, clear: boolean): void {
+    const resized = width !== layer.width || height !== layer.height || radius !== layer.radius;
+    if (!resized && clear === layer.clear && !layer.stretched) return;
+    const kind: RimKind = clear ? 'clear' : layer.copy ? 'fold' : 'lens';
+    const now = performance.now();
+    const animating = layer.width > 0 && clear === layer.clear && now - layer.resizedAt < RESIZE_SETTLE;
+    layer.resizedAt = now;
+    if (animating && !rimMaps.has(rimKey(width, height, radius, kind))) {
+      // Drawing and encoding a map per frame is what makes a resizing bar stutter. The copy's filter is relative to
+      // its box, so it stretches by itself.
+      layer.stretched = true;
+      if (!layer.copy) fitFilter(layer, width, height, radius);
+      clearTimeout(settling);
+      settling = setTimeout(schedule, RESIZE_SETTLE + 10);
+      return;
+    }
+    const map = rimMap(width, height, radius, kind);
+    if (!map) return;
+    Object.assign(layer, { width, height, radius, clear, stretched: false });
+    const { scale } = rimShape(radius, kind);
+    if (layer.copy) {
+      void buildCopyFilter(layer, map, width, height, scale * bending);
+      return;
+    }
+    layer.filter.replaceChildren(
+      svgElement('feImage', { href: map, x: 0, y: 0, preserveAspectRatio: 'none', result: 'rim' }),
+      ...dispersed(scale * bending, clear || reducedQuality ? 0 : DISPERSION * dispersion),
+    );
+    const reflection = layer.mirror && rimMap(width, height, radius, 'mirror');
+    if (reflection) {
+      // Outside the glass the map is neutral, so the blur that follows meets the real surroundings at the edge.
+      layer.mirror?.replaceChildren(
+        svgElement('feFlood', { 'flood-color': 'rgb(128 128 128)', result: 'still' }),
+        svgElement('feImage', { href: reflection, x: REACH, y: REACH, preserveAspectRatio: 'none', result: 'glass' }),
+        svgElement('feComposite', { in: 'glass', in2: 'still', operator: 'over', result: 'rim' }),
+        dispersed(rimShape(radius, 'mirror').scale, 0)[0]!,
+      );
+    }
+    fitFilter(layer, width, height, radius);
+  }
+
   function paint(): void {
     pending = 0;
     const active = transparency === undefined ? !reduced.matches : transparency > 0;
     const clear = transparency === 100;
 
-    for (const [target, layer] of layers) {
+    // Read every size first, then write, so several pieces of glass cost one layout. Layout sizes rather than boxes on
+    // screen: a popover's glass is measured while it still scales in, and filters work in the element's own pixels.
+    const sizes = [...layers].map(([target, layer]) => {
       // Copy mode with nothing marked to copy has nothing to bend: keep the frosted glass rather than a sharp, flat one.
-      if (!active || (layer.copy && !clones.get(layer.copy)?.length)) {
+      const bends = active && !(layer.copy && !clones.get(layer.copy)?.pairs.length);
+      const width = target.offsetWidth;
+      const height = target.offsetHeight;
+      // Pills use half their height; multi-row surfaces have smaller rounded corners.
+      const corner = bends ? parseFloat(getComputedStyle(target).borderTopLeftRadius) || Infinity : 0;
+      return { target, layer, bends, width, height, radius: Math.round(Math.min(corner, width / 2, height / 2)) };
+    });
+    for (const { target, layer, bends, width, height, radius } of sizes) {
+      if (!bends) {
         target.style.removeProperty(filterProperty);
         target.style.removeProperty(blurProperty);
+        target.style.removeProperty(reflectionProperty);
         if (layer.copy) lensOf(layer.copy).style.removeProperty('filter');
         continue;
       }
-
-      const rect = target.getBoundingClientRect();
-      const width = Math.round(rect.width);
-      const height = Math.round(rect.height);
       if (width < 8 || height < 8) continue;
-
-      // Pills use half their height; multi-row surfaces have smaller rounded corners.
-      const radius = Math.round(
-        Math.min(parseFloat(getComputedStyle(target).borderTopLeftRadius) || Infinity, width / 2, height / 2),
-      );
-      if (width !== layer.width || height !== layer.height || radius !== layer.radius || clear !== layer.clear) {
-        const kind: RimKind = clear ? 'clear' : layer.copy ? 'fold' : 'lens';
-        const map = rimMap(width, height, radius, kind);
-        if (!map) continue;
-        layer.width = width;
-        layer.height = height;
-        layer.radius = radius;
-        layer.clear = clear;
-        const scale = rimShape(radius, kind).scale;
-        if (layer.copy) void buildCopyFilter(layer, map, width, height, scale);
-        else {
-          const pad = Math.ceil(radius * 1.7);
-          for (const [name, value] of Object.entries({
-            x: -pad,
-            y: -pad,
-            width: width + 2 * pad,
-            height: height + 2 * pad,
-          })) {
-            layer.filter.setAttribute(name, String(value));
-          }
-          layer.filter.replaceChildren(
-            svgElement('feImage', { href: map, x: 0, y: 0, width, height, preserveAspectRatio: 'none', result: 'rim' }),
-            ...dispersed(scale, clear),
-          );
-        }
-      }
-
+      shape(layer, width, height, radius, clear);
+      if (!layer.width) continue;
       if (!layer.copy) target.style.setProperty(filterProperty, `url(#${layer.filter.id})`);
       else pointLens(layer);
-      // Bent glass stays sharp; frosting would smear the lens away.
-      target.style.setProperty(blurProperty, '0px');
+      if (layer.mirror)
+        target.style.setProperty(
+          reflectionProperty,
+          `url(#${layer.mirror.id}) blur(10px) saturate(1.15) brightness(1.25)`,
+        );
+      // Safari drops the bend when any other filter joins it, so the copy stays sharp.
+      target.style.setProperty(blurProperty, layer.copy ? '0px' : DIFFUSION);
     }
   }
 
@@ -489,47 +620,48 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
   }
 
   type Rgb = readonly [number, number, number];
-  const imageColors = new Map<string, Rgb | null | Promise<void>>();
+  /** An image shrunk to GRID × GRID pixels, and its average colour. */
+  type Thumbnail = { pixels: Uint8ClampedArray; mean: Rgb };
+  const GRID = 8;
+  const thumbnails = new Map<string, Thumbnail | null | Promise<void>>();
 
-  /** The average colour of an image, worked out once from an 8×8 downscale. Undefined until it has loaded. */
-  function imageColor(url: string): Rgb | null | undefined {
-    const known = imageColors.get(url);
-    if (known === undefined) {
-      const image = new Image();
-      if (new URL(url, location.href).origin !== location.origin) image.crossOrigin = 'anonymous';
-      image.src = url;
-      imageColors.set(
-        url,
-        image
-          .decode()
-          .then(() => {
-            const canvas = document.createElement('canvas');
-            canvas.width = canvas.height = 8;
-            const context = canvas.getContext('2d', { willReadFrequently: true });
-            if (!context) throw new Error('no canvas');
-            context.drawImage(image, 0, 0, 8, 8);
-            const data = context.getImageData(0, 0, 8, 8).data;
-            let r = 0,
-              g = 0,
-              b = 0,
-              weight = 0;
-            for (let k = 0; k < data.length; k += 4) {
-              const a = data[k + 3]! / 255;
-              r += data[k]! * a;
-              g += data[k + 1]! * a;
-              b += data[k + 2]! * a;
-              weight += a;
-            }
-            imageColors.set(url, weight ? [r / weight, g / weight, b / weight] : null);
-            scheduleCheck();
-          })
-          .catch(() => {
-            imageColors.set(url, null);
-          }),
-      );
-      return undefined;
-    }
-    return known instanceof Promise ? undefined : known;
+  /** An image's colours, worked out once. Undefined until it has loaded, null if it can't be read. */
+  function thumbnail(url: string): Thumbnail | null | undefined {
+    const known = thumbnails.get(url);
+    if (known !== undefined) return known instanceof Promise ? undefined : known;
+    const image = new Image();
+    if (new URL(url, location.href).origin !== location.origin) image.crossOrigin = 'anonymous';
+    image.src = url;
+    thumbnails.set(
+      url,
+      image
+        .decode()
+        .then(() => {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = GRID;
+          const context = canvas.getContext('2d', { willReadFrequently: true });
+          if (!context) throw new Error('no canvas');
+          context.drawImage(image, 0, 0, GRID, GRID);
+          const pixels = context.getImageData(0, 0, GRID, GRID).data;
+          let r = 0,
+            g = 0,
+            b = 0,
+            weight = 0;
+          for (let k = 0; k < pixels.length; k += 4) {
+            const a = pixels[k + 3]! / 255;
+            r += pixels[k]! * a;
+            g += pixels[k + 1]! * a;
+            b += pixels[k + 2]! * a;
+            weight += a;
+          }
+          thumbnails.set(url, weight ? { pixels, mean: [r / weight, g / weight, b / weight] } : null);
+          scheduleCheck();
+        })
+        .catch(() => {
+          thumbnails.set(url, null);
+        }),
+    );
+    return undefined;
   }
 
   /** The image an element shows: an <img>'s source, or its first CSS background image. */
@@ -539,11 +671,11 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
     return match?.[1];
   }
 
+  type Content = { own: boolean; url?: string | undefined };
+
   /** What sits behind this glass, sampled on a grid across its box: whether there is any content, and the average
-   * colour of the images among it. */
-  function behind(target: HTMLElement): { busy: boolean; color?: Rgb } {
-    const box = target.getBoundingClientRect();
-    if (!box.width || !box.height) return { busy: false };
+   * colour of the images among it. `seen` keeps what one look learned about each element. Yields after each point. */
+  function* behind(box: DOMRect, seen: Map<Element, Content>): Generator<void, { busy: boolean; color?: Rgb }> {
     let busy = false;
     let r = 0,
       g = 0,
@@ -554,11 +686,19 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
         const x = box.left + (box.width * (i + 0.5)) / 7;
         const y = box.top + box.height * fy;
         for (const element of document.elementsFromPoint(x, y)) {
-          if (nav.contains(element) || element === document.documentElement || element === document.body) continue;
-          if (!hasOwnContent(element)) continue;
+          let content = seen.get(element);
+          if (!content) {
+            const own =
+              !nav.contains(element) &&
+              element !== document.documentElement &&
+              element !== document.body &&
+              hasOwnContent(element);
+            content = { own, url: own ? imageOf(element) : undefined };
+            seen.set(element, content);
+          }
+          if (!content.own) continue;
           busy = true;
-          const url = imageOf(element);
-          const color = url ? imageColor(url) : undefined;
+          const color = content.url ? thumbnail(content.url)?.mean : undefined;
           if (color) {
             r += color[0];
             g += color[1];
@@ -567,27 +707,119 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
           }
           break;
         }
+        yield;
       }
     }
     // Only tint the edge when images cover a fair part of the glass, not when one corner grazes one.
     return hits >= 5 ? { busy, color: [r / hits, g / hits, b / hits] } : { busy };
   }
 
+  /** The colour an element shows at a point: its image there, its gradient's average, or its background. */
+  function colorAt(element: Element, x: number, y: number): Rgb | undefined {
+    const url = imageOf(element);
+    if (url) {
+      const image = thumbnail(url);
+      if (!image) return undefined;
+      const box = element.getBoundingClientRect();
+      const cell = (at: number, size: number): number =>
+        Math.min(GRID - 1, Math.max(0, Math.floor((at / size) * GRID)));
+      const k = (cell(y - box.top, box.height) * GRID + cell(x - box.left, box.width)) * 4;
+      return [image.pixels[k]!, image.pixels[k + 1]!, image.pixels[k + 2]!];
+    }
+    const style = getComputedStyle(element);
+    const paint = style.backgroundImage === 'none' ? style.backgroundColor : style.backgroundImage;
+    const colors = [...paint.matchAll(/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/g)].filter(
+      ([, , , , a]) => a !== '0',
+    );
+    if (!colors.length) return undefined;
+    const mean = (index: number): number =>
+      colors.reduce((sum, match) => sum + Number(match[index]), 0) / colors.length;
+    return [mean(1), mean(2), mean(3)];
+  }
+
+  /**
+   * Without a mirror filter: the light that falls on the glass from just outside its top and bottom edges, as colours
+   * from left to right. Light only adds, so dark surroundings give none. Yields after each point.
+   */
+  function* around(box: DOMRect): Generator<void, string[]> {
+    const lights: string[] = [];
+    for (const edge of ['top', 'bottom'] as const) {
+      for (let i = 0; i < LIGHTS; i++) {
+        const x = box.left + (box.width * (i + 0.5)) / LIGHTS;
+        let light: Rgb | undefined;
+        for (const distance of LIGHT_DISTANCES) {
+          const y = box[edge] + (edge === 'top' ? -distance : distance);
+          for (const element of document.elementsFromPoint(x, y)) {
+            // The page's own background is ambient: the glass shows it already.
+            if (element === document.body || element === document.documentElement) break;
+            light = nav.contains(element) ? undefined : colorAt(element, x, y);
+            if (light) break;
+          }
+          yield;
+          if (light && Math.max(...light) > 24) break;
+        }
+        lights.push(
+          light
+            ? `rgb(${light.map(Math.round).join(' ')} / ${((Math.max(...light) / 255) * 0.6).toFixed(2)})`
+            : 'transparent',
+        );
+      }
+    }
+    return lights;
+  }
+
   const mix = (color: Rgb, toward: number, amount: number) =>
     color.map((c) => Math.round(c + (toward - c) * amount)).join(' ');
 
   let checking = 0;
-  function checkBehind(): void {
+  let checkTimer: ReturnType<typeof setTimeout> | undefined;
+  let checkedAt = -Infinity;
+  let settling: ReturnType<typeof setTimeout> | undefined;
+  let looking: Generator<void, void> | undefined;
+  function checkBehind(time: number): void {
     checking = 0;
-    for (const target of layers.keys()) {
-      const { busy, color } = behind(target);
+    if (time !== budgetFrame) {
+      budgetFrame = time;
+      budgetSpent = 0;
+    }
+    looking ??= look();
+    while (budgetSpent < FRAME_BUDGET) {
+      const start = performance.now();
+      const { done } = looking.next();
+      budgetSpent += performance.now() - start;
+      if (!done) continue;
+      looking = undefined;
+      checkedAt = performance.now();
+      return;
+    }
+    scheduleCheck();
+  }
+
+  function* look(): Generator<void, void> {
+    const seen = new Map<Element, Content>();
+    // Sample every piece of glass first, then write. Glass off screen keeps its look until it scrolls into view.
+    const found: { target: HTMLElement; layer: RefractionLayer; busy: boolean; color?: Rgb; lights: string[] }[] = [];
+    for (const [target, layer] of layers) {
+      const box = target.getBoundingClientRect();
+      if (box.width && box.height && onScreen(box)) {
+        const lights = layer.mirror || reducedQuality ? [] : yield* around(box);
+        found.push({ target, layer, lights, ...(yield* behind(box, seen)) });
+      }
+    }
+    for (const { target, layer, busy, color, lights } of found) {
+      const state = `${busy} ${color?.map(Math.round) ?? ''} ${lights}`;
+      // Glass can go, or be replaced, while a look is spread over frames.
+      if (layers.get(target) !== layer || state === layer.look) continue;
+      layer.look = state;
+      const rim = target.querySelector<HTMLElement>(':scope > .lg-navbar__rim');
+      lights.forEach((light, index) => rim?.style.setProperty(`--_lg-light-${index}`, light));
       target.classList.toggle('lg-navbar__glass--busy', busy);
       // Over images the rim, the top highlight and the shadow take the image's colour, like iOS glass picking up
       // what's under it.
       if (color) {
         target.style.setProperty('--lg-nav-rim', `rgb(${mix(color, 255, 0.45)} / .8)`);
         target.style.setProperty('--lg-nav-highlight', `rgb(${mix(color, 255, 0.7)} / .95)`);
-        target.style.setProperty('--lg-nav-shadow', `rgb(${mix(color, 0, 0.35)} / .38)`);
+        target.style.setProperty('--lg-nav-shadow', `rgb(${mix(color, 0, 0.35)} / .3)`);
       } else {
         for (const name of ['--lg-nav-rim', '--lg-nav-highlight', '--lg-nav-shadow']) target.style.removeProperty(name);
       }
@@ -595,6 +827,17 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
   }
   function scheduleCheck(): void {
     if (!checking) checking = requestAnimationFrame(checkBehind);
+  }
+  /** At once if the last look is old enough, otherwise when it is: a scroll or resize ends on a fresh one. */
+  function checkSoon(): void {
+    if (checking || checkTimer !== undefined) return;
+    const wait = checkedAt + CHECK_INTERVAL * (reducedQuality ? 2 : 1) - performance.now();
+    if (wait <= 0) scheduleCheck();
+    else
+      checkTimer = setTimeout(() => {
+        checkTimer = undefined;
+        scheduleCheck();
+      }, wait);
   }
 
   // While the page is hidden nothing is drawn, so skip the work and catch up once it is visible again.
@@ -606,7 +849,7 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
     }
     if (!pending) pending = requestAnimationFrame(paint);
     scheduleAlign();
-    scheduleCheck();
+    checkSoon();
   }
   document.addEventListener(
     'visibilitychange',
@@ -615,7 +858,9 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
         cancelAnimationFrame(pending);
         cancelAnimationFrame(aligning);
         cancelAnimationFrame(checking);
-        if (pending || aligning || checking) stale = true;
+        clearTimeout(checkTimer);
+        if (pending || aligning || checking || checkTimer !== undefined) stale = true;
+        checkTimer = looking = undefined;
         pending = aligning = checking = 0;
       } else if (stale) {
         stale = false;
@@ -680,7 +925,7 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
   const observer = new ResizeObserver(schedule);
   reduced.addEventListener('change', schedule, { signal: listeners.signal });
   // Items only get a readability halo while something is actually behind them.
-  addEventListener('scroll', scheduleCheck, { capture: true, passive: true, signal: listeners.signal });
+  addEventListener('scroll', checkSoon, { capture: true, passive: true, signal: listeners.signal });
   if (mode === 'copy') {
     // Follow scrolling in the scroll event itself rather than a frame later, so the copy trails the page as little
     // as Safari allows.
@@ -695,6 +940,8 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
     observer.unobserve(target);
     layer.filter.remove();
     layer.twin?.remove();
+    layer.mirror?.remove();
+    target.style.removeProperty(reflectionProperty);
     target.style.removeProperty(filterProperty);
     target.style.removeProperty(blurProperty);
     target.classList.remove('lg-navbar__glass--busy');
@@ -726,12 +973,22 @@ export function mountRefraction(nav: HTMLElement, mode: RefractionMode, chosen?:
       transparency = value;
       schedule();
     },
+    /** How far the rim bends and how much it splits colours, as shares of the usual amounts. */
+    setBend(bend = 1, spread = 1): void {
+      if (bend === bending && spread === dispersion) return;
+      bending = bend;
+      dispersion = spread;
+      for (const layer of layers.values()) layer.stretched = true;
+      schedule();
+    },
     destroy(): void {
       listeners.abort();
       observer.disconnect();
       cancelAnimationFrame(pending);
       cancelAnimationFrame(aligning);
       cancelAnimationFrame(checking);
+      clearTimeout(checkTimer);
+      clearTimeout(settling);
       for (const [target, layer] of layers) removeLayer(target, layer);
       assets.remove();
     },

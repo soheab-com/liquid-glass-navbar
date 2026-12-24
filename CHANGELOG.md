@@ -11,15 +11,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Double-tapping an item scrolls back to the top. `doubleTap.action` sets the action for every item (`'top'`, `'none'` or a function), and `data-navbar-double-tap` overrides it per item: `"top"`, `"none"`, or any other value to call `onItemDoubleTap(item, scrollToTop)`. `doubleTap: { interval, scroller }` tunes it (350 ms, the window); `doubleTap: false` turns it off.
 - `lens.stretch` (and `setLens({ stretch })`): the lens stretches along its path with its speed and narrows across it, then springs back to round. 0.12 by default; 0 turns it off. Reduce Motion turns it off too.
-- `--lg-nav-light-angle` moves the light that draws the rim highlights (`-35deg`, from the upper left, by default), and `--lg-nav-depth` sets the shade on the far side of the glass.
+- The rim reflects light from around the glass, like iOS: under a blue photo the top edge glows blue. Chromium mirrors the live surroundings; Safari and Firefox sample the colours there a few times a second.
+- `glass` and `setGlass()`: `style` (`'clear'`, `'regular'`, `'tinted'`), `blur`, `bend`, `dispersion`, `reflection`, `gloss` and `lightAngle`.
+- `--lg-nav-label-size`, `--lg-nav-label-weight` and `--lg-nav-label-tracking`.
+- `quality`: `'reduced'` bends the glass in one pass instead of three, leaves out reflections and the blur inside a dragged lens and samples the page less often. `'auto'`, the default, picks it on devices that report 2 GB of memory or less; `'full'` never does.
+- `--lg-nav-edge` sets the colour of the new dark hairline around the glass and its popovers.
+- `--lg-nav-light-angle` moves the light that draws the rim highlights (`0deg`, from the top, by default), and `--lg-nav-depth` sets the shade on the far side of the glass.
 - Dark glass for pages that support dark mode: with `color-scheme: dark`, or `light dark` and a dark system setting, the default surface, rim, highlight, shadow, accent and popover text switch to dark values. Pages without a `color-scheme` look as before.
 
 ### Changed
 
 - The lens glides to a new item without swinging past it (damping 0.92, was 0.78), so it no longer looks off-centre while it settles.
 - In Chromium the glass bends its rim by Snell's law through a squircle-shaped edge, instead of folding a wide band of content over. Content near the edge is now squeezed in smoothly, with only a narrow mirrored band at the very edge, and the rim shows a faint colour fringe. Safari and Firefox keep the earlier bend.
-- The glass has a lit rim above its tint: a sharp highlight on the side facing the light, a fainter one opposite, a sheen and a little shade. It used to be a single top highlight under the tint. The bar's shadow is now a contact shadow plus a soft ambient one, and deepens over busy content.
-- The resting lens is a softer pill: a fainter accent ring with the same lit rim, in place of the solid accent outline. The `outline` style, an explicit lens accent and Increase Contrast keep the solid ring.
+- The glass has a lit rim above its tint: a sharp highlight on the side facing the light, a fainter one opposite, a sheen and a little shade. It used to be a single top highlight under the tint.
+- The default glass lets more colour through. In dark mode its tint (30%, was 72%) and blur are matched to a screen recording of iOS 27 at its default setting; light glass has 64% (was 78%). For the earlier, more opaque look use `glass: { style: 'tinted' }` or a lower `transparency`.
+- Labels and icons are drawn clean, without the outline and filters that made them look jagged on phones. Glass with a `transparency` of 60 or more, and the clear style, gives them a soft glow instead.
+- Labels are 10.5px medium with a little letter spacing, like iOS (was 10.7px semibold). Without San Francisco the bar prefers Inter. Fonts that lack a weight are no longer emboldened artificially, and iPhones no longer enlarge the labels in landscape.
+- Closer to iOS 27: a dark hairline defines the edge of the glass, with a lighter shadow under it (still deeper over busy content), and what shows through tinted glass is diffused, more so over busy content. Fully clear glass stays sharp. In Safari and Firefox the bent copy stays sharp too.
+- The resting lens is a neutral pill, darker than the glass, in place of the accent fill and outline, so the accent colour is on the icon and label only. `lens.accent`, the `outline` style and Increase Contrast keep a ring.
+- The More menu and popovers have rounder corners (22px, was 16px; `--lg-popover-radius` sets them).
+- Scrolling costs far less: what's behind the glass is sampled about seven times a second instead of on every frame, and not for bars that are off screen. All bars on a page share 2 ms of sampling per frame, so on long pages and slow phones a look spreads over a few frames instead of blocking one. In Safari and Firefox a fixed backdrop's copy is left alone while the page scrolls.
+- A bar that animates its size stretches its bend until it settles, instead of drawing and encoding a new one for every size on the way.
 - The dragged lens has highlights that follow the light and a softer coloured rim.
 - The lens's press and drag zoom is a spring instead of a CSS transition, so pressing again before it settles turns it round from where it is rather than restarting. `--lg-nav-lens-press-scale` and `--lg-nav-lens-drag-scale` still set the sizes.
 - Over dark content (adaptive contrast), the glass turns a neutral graphite instead of navy, with a dimmer rim and deeper shadows.
@@ -27,6 +39,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Tapping an item on a phone no longer flashes a grey box over the glass, and Safari no longer selects labels while swiping.
+- A closed popover or More menu does no work while the page scrolls or resizes.
+- `update()` releases the icons it replaces when `animations.tap` is on; they used to stay in memory until `destroy()`.
+- The glass of a More row that opens with an animation is bent at its full size instead of the size it had while scaling in.
+- A spring's first frame could step a few milliseconds backwards, a small twitch at the start of a flick.
 - With `contrast` on, a region marked `data-navbar-backdrop` only counts where it actually shows. A dark region scrolled out of its own scrolling box, or clipped by any ancestor, no longer turns the glass dark.
 
 ## [1.1.0] - 2026-11-30
