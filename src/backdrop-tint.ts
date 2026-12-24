@@ -34,6 +34,7 @@ export function createBackdropTint(
     appliedTint = value;
     nav.classList.toggle('lg-navbar--custom-tint', value !== undefined);
     nav.classList.toggle('lg-navbar--clear', value === 100);
+    nav.classList.toggle('lg-navbar--see-through', value !== undefined && value >= 60);
     refraction?.setTransparency(value);
     if (value === undefined) nav.style.removeProperty('--lg-nav-tint');
     else nav.style.setProperty('--lg-nav-tint', String(1 - value / 100));

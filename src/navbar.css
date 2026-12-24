@@ -1,34 +1,47 @@
 /* Theme defaults, each behind its public variable. Pages that opt into dark mode (color-scheme) get dark glass. */
 .lg-navbar {
-  --_lg-surface: rgb(245 249 255 / .78);
+  /* Dark glass follows iOS 27 at its default setting, measured from a screen recording; light glass is its counterpart. */
+  --_lg-surface: rgb(248 250 254 / .64);
   --_lg-opaque: #f5f9ff;
   --_lg-rim: rgb(255 255 255 / .6);
   --_lg-highlight: rgb(255 255 255 / .9);
-  --_lg-shadow: rgb(22 37 56 / .24);
+  --_lg-shadow: rgb(22 37 56 / .16);
   --_lg-accent: #2152a5;
   --_lg-ink: #1b2a40;
-  --_lg-depth: rgb(0 0 0 / .12);
+  --_lg-depth: rgb(0 0 0 / .05);
+  /* The dark hairline around the glass, and the selected pill's tone. */
+  --_lg-edge: rgb(16 28 46 / .2);
+  --_lg-pill: #6f7d96;
   /* The light's direction (--lg-nav-light-angle) as a unit vector. */
-  --_lg-lx: .57;
-  --_lg-ly: .82;
+  --_lg-lx: 0;
+  --_lg-ly: 1;
 }
 @supports (color: light-dark(red, red)) {
   .lg-navbar {
-    --_lg-surface: light-dark(rgb(245 249 255 / .78), rgb(30 34 44 / .72));
-    --_lg-opaque: light-dark(#f5f9ff, #1e222c);
-    --_lg-rim: light-dark(rgb(255 255 255 / .6), rgb(255 255 255 / .22));
-    --_lg-highlight: light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .42));
-    --_lg-shadow: light-dark(rgb(22 37 56 / .24), rgb(0 0 0 / .5));
+    --_lg-surface: light-dark(rgb(248 250 254 / .64), rgb(117 118 122 / .3));
+    --_lg-opaque: light-dark(#f5f9ff, #30343e);
+    --_lg-rim: light-dark(rgb(255 255 255 / .55), rgb(255 255 255 / .16));
+    --_lg-highlight: light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .5));
+    --_lg-shadow: light-dark(rgb(22 37 56 / .16), rgb(0 0 0 / .34));
     --_lg-accent: light-dark(#2152a5, #8fc1ff);
     --_lg-ink: light-dark(#1b2a40, #e8eef8);
-    --_lg-depth: light-dark(rgb(0 0 0 / .12), rgb(0 0 0 / .3));
+    --_lg-depth: light-dark(rgb(0 0 0 / .05), rgb(0 0 0 / .14));
+    --_lg-edge: light-dark(rgb(16 28 46 / .2), rgb(0 0 0 / .6));
+    --_lg-pill: light-dark(#6f7d96, black);
   }
 }
 @supports (width: calc(1px * sin(1deg))) {
   .lg-navbar {
-    --_lg-lx: calc(-1 * sin(var(--lg-nav-light-angle, -35deg)));
-    --_lg-ly: cos(var(--lg-nav-light-angle, -35deg));
+    --_lg-lx: calc(-1 * sin(var(--lg-nav-light-angle, 0deg)));
+    --_lg-ly: cos(var(--lg-nav-light-angle, 0deg));
   }
+}
+/* glass: { style }. Clear shows the page almost sharp under a thin veil; tinted blurs it to a wash of colour. */
+.lg-navbar--glass-clear { --_lg-surface: rgb(255 255 255 / .14); --_lg-diffuse: 1.5px; }
+.lg-navbar--glass-tinted { --_lg-surface: rgb(246 248 252 / .84); --_lg-diffuse: 24px; }
+@supports (color: light-dark(red, red)) {
+  .lg-navbar--glass-clear { --_lg-surface: light-dark(rgb(255 255 255 / .16), rgb(255 255 255 / .1)); }
+  .lg-navbar--glass-tinted { --_lg-surface: light-dark(rgb(246 248 252 / .84), rgb(60 58 58 / .64)); }
 }
 .lg-navbar.lg-navbar--enabled:not(.lg-navbar--sectioned) {
   border: 1px solid transparent;
@@ -40,8 +53,8 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* The glass: the bent, frosted backdrop in a thin rim, lifted by a contact and an ambient shadow, plus a closer one
-   over busy content. */
+/* The glass: the bent, diffused backdrop in a thin rim. A dark hairline outside the rim separates it from the page, so
+   the shadow only has to lift it a little, plus a closer one over busy content. */
 .lg-navbar--enabled:not(.lg-navbar--sectioned)::before,
 .lg-navbar--enabled > [data-navbar-section]::before,
 .lg-navbar--enabled .lg-navbar__surface::before,
@@ -53,11 +66,12 @@
   border: 1px solid var(--lg-nav-rim, var(--_lg-rim));
   border-radius: 999px;
   box-shadow:
+    0 0 0 .5px var(--lg-nav-edge, var(--_lg-edge)),
     0 1px 2px -1px var(--lg-nav-shadow, var(--_lg-shadow)),
-    0 10px 28px var(--lg-nav-shadow, var(--_lg-shadow)),
+    0 8px 24px -4px var(--lg-nav-shadow, var(--_lg-shadow)),
     0 4px 14px -2px color-mix(in srgb, var(--lg-nav-shadow, var(--_lg-shadow)) calc(70% * var(--_lg-busy, 0)), transparent);
-  -webkit-backdrop-filter: blur(calc(16px * var(--lg-nav-tint, .4))) saturate(calc(1 + .55 * var(--lg-nav-tint, .4)));
-  backdrop-filter: var(--lg-nav-refraction-filter, blur(0px)) blur(calc(var(--lg-nav-blur, 16px) * var(--lg-nav-tint, .4))) saturate(calc(1 + .55 * var(--lg-nav-tint, .4)));
+  -webkit-backdrop-filter: blur(calc(var(--lg-nav-blur, var(--_lg-diffuse, 9px)) * var(--lg-nav-tint, .4))) saturate(calc(1 + .55 * var(--lg-nav-tint, .4)));
+  backdrop-filter: var(--lg-nav-refraction-filter, blur(0px)) blur(calc(var(--lg-nav-blur, var(--_lg-diffuse, 9px)) * var(--lg-nav-tint, .4))) saturate(calc(1 + .55 * var(--lg-nav-tint, .4)));
   pointer-events: none;
 }
 .lg-navbar--busy, .lg-navbar__glass--busy { --_lg-busy: 1; }
@@ -71,13 +85,13 @@
   z-index: 1;
   border-radius: inherit;
   pointer-events: none;
-  --_lg-spec: var(--lg-nav-highlight, var(--_lg-highlight));
+  --_lg-spec: color-mix(in srgb, var(--lg-nav-highlight, var(--_lg-highlight)) calc(100% * var(--lg-nav-gloss, 1)), transparent);
   box-shadow:
-    inset calc(var(--_lg-lx) * 2px) calc(var(--_lg-ly) * 2px) 0 -.5px var(--_lg-spec),
-    inset calc(var(--_lg-lx) * -1.5px) calc(var(--_lg-ly) * -1.5px) 0 -.5px color-mix(in srgb, var(--_lg-spec) 50%, transparent);
+    inset calc(var(--_lg-lx) * 1.5px) calc(var(--_lg-ly) * 1.5px) 0 -.5px color-mix(in srgb, var(--_lg-spec) 60%, transparent),
+    inset calc(var(--_lg-lx) * -1.5px) calc(var(--_lg-ly) * -1.5px) 0 -.5px color-mix(in srgb, var(--_lg-spec) 35%, transparent);
   background:
-    linear-gradient(calc(var(--lg-nav-light-angle, -35deg) + 180deg),
-      color-mix(in srgb, var(--_lg-spec) 22%, transparent), transparent 35%,
+    linear-gradient(calc(var(--lg-nav-light-angle, 0deg) + 180deg),
+      color-mix(in srgb, var(--_lg-spec) 14%, transparent), transparent 35%,
       transparent 60%, var(--lg-nav-depth, var(--_lg-depth)));
 }
 .lg-navbar__rim::before {
@@ -86,14 +100,74 @@
   inset: 0;
   padding: 1px;
   border-radius: inherit;
-  background: conic-gradient(from var(--lg-nav-light-angle, -35deg),
-    var(--_lg-spec), color-mix(in srgb, var(--_lg-spec) 10%, transparent) 25%,
-    color-mix(in srgb, var(--_lg-spec) 55%, transparent) 50%,
-    color-mix(in srgb, var(--_lg-spec) 10%, transparent) 75%, var(--_lg-spec));
+  background: conic-gradient(from var(--lg-nav-light-angle, 0deg),
+    var(--_lg-spec), color-mix(in srgb, var(--_lg-spec) 25%, transparent) 25%,
+    color-mix(in srgb, var(--_lg-spec) 65%, transparent) 50%,
+    color-mix(in srgb, var(--_lg-spec) 25%, transparent) 75%, var(--_lg-spec));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
+/* The light the script finds around the glass where it can't be mirrored: five colours along the top, five along the
+   bottom. Registered as colours, so they ease from one sample to the next. */
+@property --_lg-light-0 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --_lg-light-1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --_lg-light-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --_lg-light-3 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --_lg-light-4 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --_lg-light-5 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --_lg-light-6 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --_lg-light-7 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --_lg-light-8 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --_lg-light-9 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+/* Light from around the glass: what lies up to 60px outside its edge shows in the rim and fades inward, strongest where
+   the content is brightest and nearest. The box is larger than the glass so the filter can see that far; its
+   border is that much wider, so the mask, which stops at the border's rounded inner edge, has the glass's own shape. (A
+   clipping parent makes WebKit sample only the glass, and a rounded clip-path turns square in Chromium when the bar is
+   inside something rounded.)
+   Chromium mirrors the surroundings (the script sets --_lg-reflect). Elsewhere the script's
+   samples stand in for it. */
+.lg-navbar__rim::after {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  z-index: -1;
+  --_lg-r1: rgb(0 0 0 / .42);
+  --_lg-r2: rgb(0 0 0 / .2);
+  --_lg-r3: rgb(0 0 0 / .08);
+  --_lg-fade: var(--_lg-r1), var(--_lg-r2) 6px, var(--_lg-r3) 20px, transparent 42px;
+  border: 60px solid transparent;
+  border-radius: calc(var(--_lg-corner, 999px) + 60px);
+  opacity: var(--lg-nav-reflection, 1);
+  -webkit-mask: linear-gradient(to bottom, var(--_lg-fade)) padding-box, linear-gradient(to top, var(--_lg-fade)) padding-box,
+    linear-gradient(to right, var(--_lg-fade)) padding-box, linear-gradient(to left, var(--_lg-fade)) padding-box;
+  mask: linear-gradient(to bottom, var(--_lg-fade)) padding-box, linear-gradient(to top, var(--_lg-fade)) padding-box,
+    linear-gradient(to right, var(--_lg-fade)) padding-box, linear-gradient(to left, var(--_lg-fade)) padding-box;
+  background:
+    radial-gradient(26% 34px at 10% 0%, var(--_lg-light-0), transparent),
+    radial-gradient(26% 34px at 30% 0%, var(--_lg-light-1), transparent),
+    radial-gradient(26% 34px at 50% 0%, var(--_lg-light-2), transparent),
+    radial-gradient(26% 34px at 70% 0%, var(--_lg-light-3), transparent),
+    radial-gradient(26% 34px at 90% 0%, var(--_lg-light-4), transparent),
+    radial-gradient(26% 34px at 10% 100%, var(--_lg-light-5), transparent),
+    radial-gradient(26% 34px at 30% 100%, var(--_lg-light-6), transparent),
+    radial-gradient(26% 34px at 50% 100%, var(--_lg-light-7), transparent),
+    radial-gradient(26% 34px at 70% 100%, var(--_lg-light-8), transparent),
+    radial-gradient(26% 34px at 90% 100%, var(--_lg-light-9), transparent);
+  background-origin: padding-box;
+  background-repeat: no-repeat;
+  backdrop-filter: var(--_lg-reflect, none);
+}
+@supports (color: light-dark(red, red)) {
+  /* Dark glass shows reflections more than light glass does. */
+  .lg-navbar__rim::after {
+    --_lg-r1: light-dark(rgb(0 0 0 / .42), rgb(0 0 0 / .66));
+    --_lg-r2: light-dark(rgb(0 0 0 / .2), rgb(0 0 0 / .3));
+    --_lg-r3: light-dark(rgb(0 0 0 / .08), rgb(0 0 0 / .1));
+  }
+}
+.lg-navbar--reduced .lg-navbar__rim::after { display: none; }
+@media (prefers-reduced-transparency: reduce) { .lg-navbar__rim::after { display: none; } }
 .lg-navbar--enabled:not(.lg-navbar--sectioned)::after,
 .lg-navbar--enabled > [data-navbar-section]::after,
 .lg-navbar--enabled .lg-navbar__surface::after,
@@ -123,15 +197,18 @@
   padding: 5px 10px;
   flex-shrink: 0;
   white-space: nowrap;
-  line-height: 1.15;
+  line-height: 1.2;
   font-family: inherit;
-  font-size: .67rem;
-  font-weight: 600;
+  /* iOS sets tab labels at 10pt, medium, tracked out a little. */
+  font-size: var(--lg-nav-label-size, .66rem);
+  font-weight: var(--lg-nav-label-weight, 500);
+  letter-spacing: var(--lg-nav-label-tracking, .01em);
   text-decoration: none;
 }
 .lg-navbar--enabled svg { width: 22px; height: 22px; }
 .lg-navbar__lens { display: none; }
-.lg-navbar--enabled { touch-action: pan-y; user-select: none; }
+/* Safari needs the prefix. Without the tap highlight, phones flash a grey box over the glass on every tap. */
+.lg-navbar--enabled { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .lg-navbar.lg-navbar--enabled :is(button, a):where(.lg-navbar > *, .lg-navbar > [data-navbar-section] > *, .lg-navbar__overflow--expand > *)[aria-current="page"]::before { opacity: 0; }
 .lg-navbar--enabled :is(button, a):where(.lg-navbar > *, .lg-navbar > [data-navbar-section] > *, .lg-navbar__overflow--expand > *) { z-index: 2; }
 .lg-navbar--enabled .lg-navbar__lens:not([hidden]) {
@@ -145,18 +222,17 @@
   --_lg-lens-accent: var(--lg-nav-lens-accent, color-mix(in oklab, var(--_lg-lens-icon-color) 85%, white));
   --_lg-lens-rim: var(--lg-nav-lens-accent, color-mix(in oklab, var(--_lg-lens-icon-color) 75%, var(--lg-nav-highlight, white)));
   --_lg-lens-drag-rim: var(--lg-nav-lens-accent, color-mix(in oklab, var(--_lg-lens-icon-color) 70%, white));
-  /* At rest: a soft pill with a faint ring and the bar's specular arcs. */
-  --_lg-lens-ring: var(--lg-nav-lens-accent, color-mix(in srgb, var(--_lg-lens-rim) 55%, transparent));
+  /* At rest: a neutral pill, darker than the glass, so the colour is left to the icon and label. A lens accent tints
+     it and gives it a ring. */
+  --_lg-lens-ring: var(--lg-nav-lens-accent, transparent);
   --_lg-lens-spec: var(--lg-nav-highlight, var(--_lg-highlight));
   --_lg-lens-arcs: inset calc(var(--_lg-lx) * 1px) calc(var(--_lg-ly) * 1px) 1px -.5px var(--_lg-lens-spec),
     inset calc(var(--_lg-lx) * -1px) calc(var(--_lg-ly) * -1px) 1px -.5px color-mix(in srgb, var(--_lg-lens-spec) 45%, transparent),
     inset 0 0 0 var(--_lg-lens-rim-width, 1px) var(--_lg-lens-ring);
   border-radius: var(--lg-nav-lens-radius, 999px);
   background: var(--lg-nav-lens-background, var(--_lg-lens-fill,
-    color-mix(in srgb, var(--_lg-lens-accent) calc(45% * var(--lg-nav-tint, .4)), transparent)));
-  box-shadow: var(--_lg-lens-arcs),
-    0 1px 3px -1px var(--lg-nav-shadow, var(--_lg-shadow)),
-    0 3px 10px -4px var(--lg-nav-shadow, var(--_lg-shadow));
+    color-mix(in srgb, var(--lg-nav-lens-accent, var(--_lg-pill)) 24%, transparent)));
+  box-shadow: var(--_lg-lens-arcs);
   /* Its zoom (`scale`) is a spring driven from script; only the shadow fades. */
   transition: box-shadow .2s var(--lg-nav-ease, ease);
 }
@@ -184,6 +260,11 @@
   -webkit-backdrop-filter: blur(var(--lg-nav-lens-blur, 1.5px)) saturate(1.6) brightness(1.08);
   backdrop-filter: blur(var(--lg-nav-lens-blur, 1.5px)) saturate(1.6) brightness(1.08);
 }
+/* Reduced quality (the quality option): the dragged bubble keeps its light but doesn't sample the page again. */
+.lg-navbar--reduced.lg-navbar--dragging .lg-navbar__lens:not([hidden]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .lg-navbar--enabled[data-lg-navbar-backdrop="dark"] .lg-navbar__lens:not([hidden]) {
   --_lg-lens-icon-color: var(--lg-nav-icon-accent, var(--lg-nav-on-dark-accent, var(--lg-nav-accent, #a9d1ff)));
 }
@@ -210,7 +291,14 @@
 
 :where(.lg-navbar) {
   position: relative;
-  font-family: var(--lg-nav-font, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+  /* San Francisco on Apple devices. Elsewhere Inter, its closest relative, if the page loads it or it is installed. */
+  font-family: var(--lg-nav-font, -apple-system, BlinkMacSystemFont, "Inter Variable", Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* No made-up bold where a font lacks the weight, and no enlarged labels when an iPhone turns to landscape. */
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 .lg-navbar--sectioned {
   display: flex;
@@ -320,31 +408,22 @@
 .lg-navbar--enabled :is(button, a):where(.lg-navbar > *, .lg-navbar > [data-navbar-section] > *, .lg-navbar__overflow--expand > *) [data-navbar-icon] { color: var(--_lg-item-icon); }
 .lg-navbar--enabled :is(button, a):where(.lg-navbar > *, .lg-navbar > [data-navbar-section] > *, .lg-navbar__overflow--expand > *) [data-navbar-label] { color: var(--_lg-item-label); }
 
-/* Keep glyphs legible over a changing backdrop without recoloring them. */
-.lg-navbar--enabled :is([data-navbar-label], [data-navbar-icon]) {
-  --_lg-contrast-edge: white;
-  --_lg-contrast-soft: rgb(0 0 0 / .55);
+/* Text and icons are drawn clean. Only glass you can see straight through gives them a soft glow in a contrasting tone,
+   to stay legible over whatever is behind. (Outlines and icon filters look jagged on phones, so never add them
+   elsewhere.) */
+:is(.lg-navbar--see-through, .lg-navbar--glass-clear) :is([data-navbar-label], [data-navbar-icon]) {
+  --_lg-contrast-soft: rgb(255 255 255 / .55);
 }
-@supports (color: oklch(from red clamp(0, calc((.58 - l) * 100), 1) 0 0)) {
-  .lg-navbar--enabled :is([data-navbar-label], [data-navbar-icon]) {
-    --_lg-contrast-edge: oklch(from currentColor clamp(0, calc((.58 - l) * 100), 1) 0 0);
-    --_lg-contrast-soft: color-mix(in srgb, var(--_lg-contrast-edge) 55%, transparent);
+@supports (color: oklch(from red clamp(0, calc((.58 - l) * 100), 1) 0 0 / .5)) {
+  :is(.lg-navbar--see-through, .lg-navbar--glass-clear) :is([data-navbar-label], [data-navbar-icon]) {
+    --_lg-contrast-soft: oklch(from currentColor clamp(0, calc((.58 - l) * 100), 1) 0 0 / .32);
   }
 }
-@supports (color: contrast-color(red)) {
-  .lg-navbar--enabled :is([data-navbar-label], [data-navbar-icon]) {
-    --_lg-contrast-edge: contrast-color(currentColor);
-  }
+.lg-navbar--enabled:is(.lg-navbar--see-through, .lg-navbar--glass-clear) [data-navbar-label] {
+  text-shadow: 0 0 3px var(--_lg-contrast-soft);
 }
-.lg-navbar--enabled :is(button, a):where(.lg-navbar > *, .lg-navbar > [data-navbar-section] > *, .lg-navbar__overflow--expand > *) [data-navbar-label] {
-  text-shadow:
-    -.55px 0 var(--_lg-contrast-edge), .55px 0 var(--_lg-contrast-edge),
-    0 -.55px var(--_lg-contrast-edge), 0 .55px var(--_lg-contrast-edge),
-    0 0 2px var(--_lg-contrast-soft);
-}
-.lg-navbar--enabled :is(button, a):where(.lg-navbar > *, .lg-navbar > [data-navbar-section] > *, .lg-navbar__overflow--expand > *) [data-navbar-icon] {
-  filter: drop-shadow(0 0 .6px var(--_lg-contrast-edge))
-    drop-shadow(0 0 .85px var(--_lg-contrast-soft));
+.lg-navbar--enabled:is(.lg-navbar--see-through, .lg-navbar--glass-clear) [data-navbar-icon] {
+  filter: drop-shadow(0 0 2px var(--_lg-contrast-soft));
 }
 
 /* Link tabs: no native drag ghost while swiping (the script also cancels dragstart). */
@@ -376,6 +455,7 @@
   padding: 6px;
   row-gap: 2px;
   border-radius: var(--lg-nav-wrap-radius, 30px);
+  --_lg-corner: var(--lg-nav-wrap-radius, 30px);
 }
 .lg-navbar--wrap:not(.lg-navbar--sectioned)::before,
 .lg-navbar--wrap:not(.lg-navbar--sectioned)::after { border-radius: inherit !important; }
@@ -450,13 +530,15 @@
   max-width: min(280px, var(--_lg-popover-room, calc(100vw - 16px)));
   padding: 4px;
   border: 1px solid var(--lg-nav-rim, var(--_lg-rim));
-  border-radius: var(--lg-popover-radius, 16px);
+  border-radius: var(--lg-popover-radius, 22px);
   background: var(--lg-popover-background, var(--lg-nav-opaque, var(--_lg-opaque)));
   color: var(--lg-popover-color, var(--lg-nav-muted, var(--_lg-ink)));
-  box-shadow: 0 10px 28px var(--lg-nav-shadow, var(--_lg-shadow));
-  font-family: var(--lg-nav-font, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+  box-shadow: 0 0 0 .5px var(--lg-nav-edge, var(--_lg-edge)), 0 10px 28px -4px var(--lg-nav-shadow, var(--_lg-shadow));
+  font-family: var(--lg-nav-font, -apple-system, BlinkMacSystemFont, "Inter Variable", Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif);
   font-size: .9rem;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
   transform-origin: var(--lg-popover-pointer-x, 50%) 100%;
 }
 .lg-popover[data-side="below"] { transform-origin: var(--lg-popover-pointer-x, 50%) 0; }
@@ -493,11 +575,12 @@
   box-sizing: border-box;
   padding: 6px 10px;
   border: 0;
-  border-radius: 11px;
+  /* Follows the menu's corner, inside its 4px padding. */
+  border-radius: calc(var(--lg-popover-radius, 22px) - 5px);
   background: none;
   color: inherit;
   font: inherit;
-  font-weight: 560;
+  font-weight: 500;
   text-align: start;
   text-decoration: none;
   white-space: nowrap;
@@ -539,7 +622,7 @@
 }
 .lg-navbar__overflow--expand { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; }
 /* One row reads as a pill; when the icons wrap, the corners stay round around every row. */
-.lg-navbar__overflow--shared { position: relative; padding: 4px; border-radius: 30px; }
+.lg-navbar__overflow--shared { position: relative; padding: 4px; border-radius: 30px; --_lg-corner: 30px; }
 .lg-navbar__overflow--shared::before, .lg-navbar__overflow--shared::after { border-radius: inherit !important; }
 .lg-navbar__overflow--individual { gap: 8px; }
 .lg-navbar__overflow--expand > :is(button, a):has([data-navbar-icon]) [data-navbar-label] { display: none; }
@@ -608,7 +691,9 @@
   --lg-nav-highlight: var(--lg-nav-on-dark-highlight, rgb(255 255 255 / .45));
   --lg-nav-tint-surface: var(--lg-nav-on-dark-surface, #232a36);
   --_lg-shadow: rgb(0 0 0 / .45);
-  --_lg-depth: rgb(0 0 0 / .3);
+  --_lg-depth: rgb(0 0 0 / .14);
+  --_lg-edge: rgb(0 0 0 / .5);
+  --_lg-pill: black;
 }
 .lg-navbar--enabled[data-lg-navbar-backdrop="light"] :is(button, a):where(.lg-navbar > *, .lg-navbar > [data-navbar-section] > *, .lg-navbar__overflow--expand > *):not([aria-current="page"], .lg-navbar__preview, [data-navbar-overflow-current]) {
   color: var(--lg-nav-on-light-color, var(--lg-nav-muted, inherit));
@@ -670,27 +755,39 @@
    below it. */
 .lg-navbar__refraction-frame { position: absolute; inset: 0; overflow: hidden; contain: paint; }
 
-/* Readable items on bent glass: the backdrop shows through at full strength, so while text, media or an image sits
-   behind a piece of glass (the script marks it busy), its icons and labels get a soft halo in the glass's surface
-   colour, like iOS does over busy content. Over dark content the halo turns dark. */
-.lg-navbar__glass--busy {
-  --_lg-halo: var(--lg-nav-halo, rgb(250 252 255 / .92));
+/* Safari and Firefox blur on the pill itself: a blur never includes the element's own contents, while one on a layer
+   behind them can smear the icons and the tint back into the glass, which makes it glow. A bar without sections whose
+   More opens as a glass row keeps the separate layer, since that row could no longer see the page through it. */
+.lg-navbar--own-blur.lg-navbar--enabled:not(.lg-navbar--sectioned, .lg-navbar--split):not(:has(> .lg-navbar__popover--expand)),
+.lg-navbar--own-blur.lg-navbar--enabled > [data-navbar-section] {
+  -webkit-backdrop-filter: blur(calc(var(--lg-nav-blur, var(--_lg-diffuse, 9px)) * var(--lg-nav-tint, .4))) saturate(calc(1 + .55 * var(--lg-nav-tint, .4)));
+  backdrop-filter: blur(calc(var(--lg-nav-blur, var(--_lg-diffuse, 9px)) * var(--lg-nav-tint, .4))) saturate(calc(1 + .55 * var(--lg-nav-tint, .4)));
 }
-[data-lg-navbar-backdrop="dark"] .lg-navbar__glass--busy,
-[data-lg-navbar-backdrop="dark"].lg-navbar__glass--busy {
-  --_lg-halo: var(--lg-nav-on-dark-halo, rgb(14 22 34 / .85));
+.lg-navbar--own-blur.lg-navbar--enabled:not(.lg-navbar--sectioned, .lg-navbar--split):not(:has(> .lg-navbar__popover--expand))::before,
+.lg-navbar--own-blur.lg-navbar--enabled > [data-navbar-section]::before,
+.lg-navbar--own-blur.lg-navbar--clear.lg-navbar--enabled:not(.lg-navbar--sectioned, .lg-navbar--split):not(:has(> .lg-navbar__popover--expand)),
+.lg-navbar--own-blur.lg-navbar--clear.lg-navbar--enabled > [data-navbar-section] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-.lg-navbar__glass--busy :is(button, a),
-:is(button, a).lg-navbar__glass--busy {
-  text-shadow: 0 0 1px var(--_lg-halo), 0 0 4px var(--_lg-halo), 0 0 10px var(--_lg-halo);
+@media (prefers-reduced-transparency: reduce) {
+  .lg-navbar--own-blur:not(.lg-navbar--custom-tint).lg-navbar--enabled:not(.lg-navbar--sectioned, .lg-navbar--split):not(:has(> .lg-navbar__popover--expand)),
+  .lg-navbar--own-blur:not(.lg-navbar--custom-tint).lg-navbar--enabled > [data-navbar-section] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
-.lg-navbar__glass--busy :is(button, a) svg,
-:is(button, a).lg-navbar__glass--busy svg {
-  filter: drop-shadow(0 0 1px var(--_lg-halo)) drop-shadow(0 0 4px var(--_lg-halo));
+@media (forced-colors: active) {
+  .lg-navbar--own-blur.lg-navbar.lg-navbar--enabled:not(.lg-navbar--sectioned, .lg-navbar--split):not(:has(> .lg-navbar__popover--expand)),
+  .lg-navbar--own-blur.lg-navbar.lg-navbar--enabled > [data-navbar-section] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* The rim, highlight and shadow take the colour of images behind the glass (set by the script); ease between them. */
 @media (prefers-reduced-motion: no-preference) {
+  .lg-navbar__rim { transition: --_lg-light-0 .35s, --_lg-light-1 .35s, --_lg-light-2 .35s, --_lg-light-3 .35s, --_lg-light-4 .35s, --_lg-light-5 .35s, --_lg-light-6 .35s, --_lg-light-7 .35s, --_lg-light-8 .35s, --_lg-light-9 .35s; }
   .lg-navbar--enabled:not(.lg-navbar--sectioned)::before,
   .lg-navbar--enabled > [data-navbar-section]::before,
   .lg-navbar--enabled .lg-navbar__surface::before,

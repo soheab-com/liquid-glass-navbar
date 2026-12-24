@@ -4,13 +4,13 @@
     "path": "dist/index.js",
     "import": "{ mountLiquidGlassNavbar }",
     "gzip": true,
-    "limit": "30 kB"
+    "limit": "33.5 kB"
   },
   {
     "name": "Stylesheet (dist/navbar.css, unminified)",
     "path": "dist/navbar.css",
     "rolldown": false,
     "gzip": true,
-    "limit": "9.5 kB"
+    "limit": "11 kB"
   }
 ]

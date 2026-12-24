@@ -48,3 +48,10 @@ export function overflowSettings(value: LiquidGlassNavbarOptions['overflow']): N
   if (typeof value === 'string') return { style: value };
   return value;
 }
+
+/**
+ * Whether this looks like a phone or laptop short on memory. Only Chromium says (`navigator.deviceMemory`, in GB), and
+ * its live refraction is also the one that costs the most there; other engines count as capable.
+ */
+export const isLowMemoryDevice = (): boolean =>
+  ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? Infinity) <= 2;

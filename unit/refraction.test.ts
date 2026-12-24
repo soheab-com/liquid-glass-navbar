@@ -59,6 +59,8 @@ function reference(width: number, height: number, corner: number, kind: RimKind)
       } else if (kind === 'fold') {
         const edge = Math.min(1, Math.max(0, (length - radius + rim) / rim));
         outward = (-(1 - Math.sqrt(1 - edge * edge)) * scale) / 2;
+      } else if (kind === 'mirror') {
+        outward = Math.max(0, radius - length) + 48;
       } else {
         outward = -rimBend((radius - length) / rim) * rim;
       }
@@ -84,7 +86,7 @@ describe('rimPixels matches the per-pixel reference exactly', () => {
     [8, 30, 4],
     [300, 41, 999],
   ] as const) {
-    for (const kind of ['clear', 'lens', 'fold'] as const) {
+    for (const kind of ['clear', 'lens', 'fold', 'mirror'] as const) {
       it(`${width}x${height} r${corner} ${kind}`, () => {
         expect(
           Buffer.from(rimPixels(width, height, corner, kind)).equals(
@@ -124,6 +126,16 @@ describe('rimPixels', () => {
     expect(clearR).toBeGreaterThan(128);
     expect(lensR).toBeLessThan(128);
     expect(foldR).toBeLessThan(128);
+  });
+  it('a mirror looks the same distance past the edge from every depth', () => {
+    const { scale } = rimShape(22, 'mirror');
+    const data = rimPixels(120, 44, 22, 'mirror');
+    for (const depth of [0, 5, 12]) {
+      const [, g] = pixel(data, 120, 60, depth);
+      // From `depth` px inside the top edge, looking up past it.
+      const pulled = ((128 - g!) / 255) * scale;
+      expect(pulled - depth - 0.5).toBeCloseTo(48, -0.5);
+    }
   });
   it('is deterministic for the same input', () => {
     expect(rimPixels(64, 32, 16, 'clear')).toEqual(rimPixels(64, 32, 16, 'clear'));
