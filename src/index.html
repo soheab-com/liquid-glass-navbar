@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Design a Liquid Glass navbar, try it on a phone, tablet or desktop, and copy the code.">
 <meta name="robots" content="noindex">
 <title>Navbar builder</title>
 <link rel="stylesheet" href="{{APP_CSS}}">
-<script type="module" src="{{APP_JS}}"></script>
+{{PRELOAD}}<script type="module" src="{{APP_JS}}"></script>
 </head>
 <body>
 <header class="nb-top">
@@ -104,7 +106,7 @@
           <label class="nb-field">Theme <select id="theme"></select></label>
           <label class="nb-field">Selected color <input type="color" id="accent"></label>
           <label class="nb-field" id="unselected-color-row">Unselected color <input type="color" id="unselected"></label>
-          <label class="nb-check nb-sub"><input type="checkbox" id="unselected-auto"> Use the theme default</label>
+          <label class="nb-check nb-sub"><input type="checkbox" id="unselected-auto"> Default unselected color</label>
           <label class="nb-check"><input type="checkbox" id="icon-colors"> Separate icon colors</label>
           <label class="nb-field nb-sub" data-icon-colors>Selected icon <input type="color" id="selected-icon"></label>
           <label class="nb-field nb-sub" data-icon-colors>Unselected icon <input type="color" id="unselected-icon"></label>
@@ -147,7 +149,7 @@
       <details>
         <summary>Custom CSS</summary>
         <div class="nb-options">
-          <textarea id="custom-css" class="nb-css" rows="7" spellcheck="false" aria-describedby="custom-css-help" placeholder=":scope { border-radius: 18px; }&#10;[data-navbar-label] { letter-spacing: .02em; }"></textarea>
+          <textarea id="custom-css" class="nb-css" aria-label="Custom CSS" rows="7" spellcheck="false" aria-describedby="custom-css-help" placeholder=":scope { border-radius: 18px; }&#10;[data-navbar-label] { letter-spacing: .02em; }"></textarea>
           <p id="custom-css-help" class="nb-hint">Applies to the navbar only. <code>:scope</code> is the navbar itself. Rules with <code>url()</code>, <code>@import</code> or escapes are left out.</p>
           <p id="custom-css-note" class="nb-hint nb-warn" role="status"></p>
         </div>
@@ -171,7 +173,7 @@
       </div>
       <button type="button" id="copy" class="nb-button">Copy</button>
     </div>
-    <pre tabindex="0" aria-label="Generated code"><code id="code"></code></pre>
+    <pre tabindex="0" role="tabpanel" aria-label="Generated code"><code id="code"></code></pre>
   </details>
 </main>
 </body>
