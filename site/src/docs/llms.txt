@@ -1,0 +1,21 @@
+# Liquid Glass Navbar
+
+> A framework-independent glass tab bar for web apps. It adds a sliding highlight, swipe selection, and glass styling to your own navigation markup.
+
+Install the package from a GitHub tag. A bundler is required because the package exports TypeScript and CSS. Import `mountLiquidGlassNavbar` from `@soheab-com/liquid-glass-navbar` and import `@soheab-com/liquid-glass-navbar/navbar.css` separately. The application owns the markup and page content. The navbar manages selection. Use `onSelect` for button-driven content changes or link tabs for page navigation.
+
+## Integration
+
+- [README](https://raw.githubusercontent.com/soheab-com/liquid-glass-navbar/main/README.md) — GitHub installation, markup, and quick start.
+- [Quick start](https://soheab.com/navbar-builder/docs/#quick-start) — nav markup and live example.
+- [Jump on hover](https://soheab.com/navbar-builder/docs/#hover-navigation) — same-page previews, delay, and shared swipes.
+- [Complete package reference](https://soheab.com/navbar-builder/docs/#complete-api) — generated TypeScript signatures.
+- [Options and methods](https://soheab.com/navbar-builder/docs/#options) — listed with the feature they belong to, generated from the types.
+- [HTML attributes](https://soheab.com/navbar-builder/docs/#attributes) — mark icons, labels, sections, and actions.
+- [CSS variables](https://soheab.com/navbar-builder/docs/#css) — customize appearance.
+
+## Source and examples
+
+- [Public TypeScript API](https://raw.githubusercontent.com/soheab-com/liquid-glass-navbar/v{{NAVBAR_VERSION}}/src/index.ts) — see `LiquidGlassNavbarOptions` and `LiquidGlassNavbar`. Use the source tag matching your installed version.
+- [Feature examples](https://raw.githubusercontent.com/soheab-com/liquid-glass-navbar/v{{NAVBAR_VERSION}}/examples/features.ts) — real examples for configuring the library.
+- [Changelog](https://soheab.com/navbar-builder/docs/changelog/) — changes by release.
