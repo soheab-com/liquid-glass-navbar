@@ -171,7 +171,8 @@ export function createAnchoredPopover(
   }
 
   function schedule(): void {
-    if (!frame)
+    // A closed popover is placed when it opens, so scrolling and resizing cost nothing until then.
+    if (open && !frame)
       frame = requestAnimationFrame(() => {
         frame = 0;
         position();
