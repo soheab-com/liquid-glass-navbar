@@ -8,5 +8,6 @@ export default defineConfig({
   ...base,
   testDir: 'visual',
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}{ext}',
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01 } },
+  // Glass is soft tints and thin lines: the default colour threshold (0.2) lets a whole redesign through.
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, threshold: 0.04 } },
 });
