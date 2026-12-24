@@ -20,7 +20,7 @@ A glass tab bar for the web, in the style of iOS. You write the buttons, it adds
 The package isn't on npm. Install a tagged version straight from GitHub:
 
 ```sh
-npm install 'git+https://github.com/soheab-com/liquid-glass-navbar.git#v1.1.0'
+npm install 'git+https://github.com/soheab-com/liquid-glass-navbar.git#v1.2.0'
 ```
 
 It adds about 32 kB of JavaScript (minified and gzipped) and 10.5 kB of CSS (gzipped), with no dependencies. CI fails if either grows past its budget (`npm run size`).
