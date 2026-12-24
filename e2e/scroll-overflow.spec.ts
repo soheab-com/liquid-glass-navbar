@@ -15,6 +15,11 @@ test('scroll overflow keeps tabs reachable by keyboard and wheel', async ({ page
   await expect(nav.getByRole('button', { name: 'Tab 14', exact: true })).toBeFocused();
   await expect.poll(() => nav.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   await nav.hover();
-  await page.mouse.wheel(0, -1000);
-  await expect.poll(() => nav.evaluate((element) => element.scrollTop)).toBe(0);
+  // Firefox scrolls at most one page per turn of the wheel.
+  await expect
+    .poll(async () => {
+      await page.mouse.wheel(0, -1000);
+      return nav.evaluate((element) => element.scrollTop);
+    })
+    .toBe(0);
 });
