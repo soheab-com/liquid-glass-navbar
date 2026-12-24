@@ -234,7 +234,8 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     0,
     (offset) => {
       drawCross(offset);
-      if (ink) paintInk();
+      // The other spring paints the highlight when both move in the same frame.
+      if (ink && !spring.moving) paintInk();
     },
     { response: 0.38, dampingRatio: 0.9, onRest: settleInk },
   );
@@ -1757,16 +1758,24 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     return items().filter((button) => isAvailable(button) && (allowsSwipe(button) || button === collapseToggle));
   }
 
-  function closest(buttons: NavbarItem[], position: number): NavbarItem | undefined {
-    return buttons.reduce<NavbarItem | undefined>((best, next) => {
-      const { start, size } = measure(next);
-      if (!best) return next;
-      const current = measure(best);
-      return Math.abs(start + size / 2 - position) < Math.abs(current.start + current.size / 2 - position)
-        ? next
-        : best;
-    }, undefined);
-  }
+  type Measured = { button: NavbarItem; start: number; size: number };
+  const nearest = (measured: readonly Measured[], position: number): NavbarItem | undefined => {
+    let best: NavbarItem | undefined;
+    let distance = Infinity;
+    for (const { button, start, size } of measured) {
+      const away = Math.abs(start + size / 2 - position);
+      if (away < distance) {
+        best = button;
+        distance = away;
+      }
+    }
+    return best;
+  };
+  const closest = (buttons: NavbarItem[], position: number): NavbarItem | undefined =>
+    nearest(
+      buttons.map((button) => ({ button, ...measure(button) })),
+      position,
+    );
 
   // In two dimensions: the item whose box is nearest the point, so rows and the expanded row all take part.
   function closestTo(buttons: NavbarItem[], point: { x: number; y: number }): NavbarItem | undefined {
@@ -2000,7 +2009,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
         }
       }
       if (!gesture.lens) return;
-      let buttons = candidates();
+      const buttons = candidates();
       const canReveal = buttons.some(isMore);
       if (buttons.length < 2 && !canReveal) return;
       if (!gesture.dragging) {
@@ -2025,7 +2034,9 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
       if (handedOff) return;
       if (gesture.free) return dragFree(event, buttons);
       const position = eventPosition(event);
-      const target = closest(buttons, position);
+      // Measure each item once per move; both the target and the lens's size come from these.
+      const measured = buttons.map((button) => ({ button, ...measure(button) }));
+      const target = nearest(measured, position);
       if (!target) return;
       samples = [
         ...samples.filter((sample) => event.timeStamp - sample.time < 100),
@@ -2033,8 +2044,9 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
       ];
       // The lens follows the finger, its size blending between the two items it's between; past the first or last
       // item it gives like a rubber band instead of stopping dead.
-      buttons = buttons.filter((button) => !moreFor(button)?.host.contains(button));
-      const spans = buttons.map(measure).sort((a, b) => a.start - b.start);
+      const spans = measured
+        .filter(({ button }) => !moreFor(button)?.host.contains(button))
+        .sort((a, b) => a.start - b.start);
       const size = blendedSize(spans, position);
       const offset = position - size / 2;
       const min = spans[0].start,
@@ -2120,12 +2132,11 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     nav.classList.toggle('lg-navbar--lens-away', inMenu);
     if (inMenu) return;
     const box = boxOf(target);
-    const row = buttons.filter((button) => {
-      if (moreFor(button)?.host.contains(button) !== more?.host.contains(target)) return false;
-      return Math.abs(boxOf(button).top - box.top) < 4;
-    });
-    const spans = row
-      .map((button) => ({ start: boxOf(button).left, size: boxOf(button).width }))
+    const spans = buttons
+      .filter((button) => moreFor(button)?.host.contains(button) === more?.host.contains(target))
+      .map(boxOf)
+      .filter(({ top }) => Math.abs(top - box.top) < 4)
+      .map(({ left, width }) => ({ start: left, size: width }))
       .sort((a, b) => a.start - b.start);
     const size = blendedSize(spans, point.x);
     const min = spans[0].start,
@@ -2941,7 +2952,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
   nav.addEventListener(
     'pointermove',
     (event) => {
-      if (event.pointerType === 'mouse' && !gesture) magnifyAt(pointOf(event));
+      if (magnify && event.pointerType === 'mouse' && !gesture) magnifyAt(pointOf(event));
     },
     { signal, passive: true },
   );
@@ -2956,7 +2967,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
   window.addEventListener(
     'pointermove',
     (event) => {
-      if (!gesture || gesture.id !== event.pointerId) return;
+      if (!magnify || !gesture || gesture.id !== event.pointerId) return;
       const point = pointOf(event);
       // Mid-swipe the finger drives the row the lens is in, however far off the bar it's held.
       if (gesture.dragging && !lens.hidden && !nav.classList.contains('lg-navbar--lens-away')) {
