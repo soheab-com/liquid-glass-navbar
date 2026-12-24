@@ -36,7 +36,8 @@ const status = element('#status', HTMLElement);
 function loadConfig(): Config {
   const fromHash = location.hash.length > 1 ? decodeConfig(location.hash.slice(1)) : null;
   if (fromHash) return fromHash;
-  const stored = localStorage.getItem(storageKey);
+  let stored: string | null = null;
+  try { stored = localStorage.getItem(storageKey); } catch { /* Storage is blocked; start from the defaults. */ }
   return (stored ? decodeConfig(stored) : null) ?? defaultConfig();
 }
 
@@ -48,10 +49,41 @@ const customSheet = new CSSStyleSheet();
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, customSheet];
 let codeTab: 'html' | 'ts' | 'css' = 'html';
 
+// Sliders and colour pickers change the config many times a second. Safari throws after 100 URL changes in 30 seconds,
+// so the link and the saved copy are written once the changes pause, and before the page goes away.
+let saveTimer: number | undefined;
 function save(): void {
+  clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(saveNow, 300);
+}
+function saveNow(): void {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
   const encoded = encodeConfig(config);
-  localStorage.setItem(storageKey, encoded);
-  history.replaceState(null, '', `#${encoded}`);
+  try { localStorage.setItem(storageKey, encoded); } catch { /* The link still holds the design. */ }
+  try { history.replaceState(null, '', `#${encoded}`); } catch { /* Too many changes at once; the next save catches up. */ }
+}
+addEventListener('pagehide', () => { if (saveTimer !== undefined) saveNow(); });
+
+// However many changes arrive in a frame, the preview is rebuilt and the code highlighted once.
+let renderFrame = 0;
+function scheduleRender(): void {
+  if (!renderFrame) renderFrame = requestAnimationFrame(renderNow);
+}
+function renderNow(): void {
+  cancelAnimationFrame(renderFrame);
+  renderFrame = 0;
+  renderPreview();
+  renderCode();
+}
+
+async function copyText(text: string, done: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+    announce(done);
+  } catch {
+    announce('The browser blocked copying. Select the text and copy it yourself.');
+  }
 }
 
 function announce(message: string): void {
@@ -224,7 +256,9 @@ function renderCode(): void {
   const text = codeTab === 'html' ? htmlFor(config) : codeTab === 'ts' ? scriptFor(config) : cssFor(config);
   codeOutput.innerHTML = highlight.highlight(text, { language: codeTab }).value;
   for (const tab of document.querySelectorAll<HTMLButtonElement>('[data-code-tab]')) {
-    tab.setAttribute('aria-selected', String(tab.dataset.codeTab === codeTab));
+    const selected = tab.dataset.codeTab === codeTab;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
   }
 }
 
@@ -233,8 +267,7 @@ function update(change: Partial<Config>, options: { items?: boolean } = {}): voi
   save();
   if (options.items) renderItems();
   syncControls();
-  renderPreview();
-  renderCode();
+  scheduleRender();
 }
 
 function updateTransparency(value: Config['transparency']): void {
@@ -335,6 +368,7 @@ function renderItems(): void {
       checkbox('Hide icon', !item.showIcon, (checked) => updateItem(item.id, { showIcon: !checked })),
       checkbox('Hide label', !item.showLabel, (checked) => updateItem(item.id, { showLabel: !checked })),
       checkbox('Hide item', item.hidden === true, (hidden) => {
+        if (renderFrame) renderNow();
         const button = stage.querySelector<HTMLButtonElement>(`[data-item-id="${CSS.escape(item.id)}"]`);
         if (!button || !navbar) return updateItem(item.id, { hidden });
         config = { ...config, items: config.items.map((entry) => entry.id === item.id ? { ...entry, hidden } : entry) };
@@ -620,16 +654,24 @@ element('#reset', HTMLButtonElement).addEventListener('click', () => {
 });
 
 element('#share', HTMLButtonElement).addEventListener('click', async () => {
-  await navigator.clipboard.writeText(location.href);
-  announce('Link copied.');
+  saveNow();
+  await copyText(location.href, 'Link copied.');
 });
 
 element('#copy', HTMLButtonElement).addEventListener('click', async () => {
-  await navigator.clipboard.writeText(codeOutput.textContent ?? '');
-  announce('Code copied.');
+  await copyText(codeOutput.textContent ?? '', 'Code copied.');
 });
 
-for (const tab of document.querySelectorAll<HTMLButtonElement>('[data-code-tab]')) {
+const codeTabs = [...document.querySelectorAll<HTMLButtonElement>('[data-code-tab]')];
+for (const [index, tab] of codeTabs.entries()) {
+  tab.addEventListener('keydown', (event) => {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    const next = step ? codeTabs.at((index + step) % codeTabs.length) : undefined;
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+    next.click();
+  });
   tab.addEventListener('click', () => {
     const next = tab.dataset.codeTab;
     if (next === 'html' || next === 'ts' || next === 'css') {
@@ -657,6 +699,15 @@ let cssTimer: number | undefined;
 customCss.addEventListener('input', () => {
   clearTimeout(cssTimer);
   cssTimer = window.setTimeout(() => update({ customCss: customCss.value }), 250);
+});
+
+// A builder link opened in a tab that already shows the builder only changes the hash.
+addEventListener('hashchange', () => {
+  const linked = decodeConfig(location.hash.slice(1));
+  if (!linked) return;
+  clearTimeout(cssTimer);
+  customCss.value = linked.customCss;
+  update(linked, { items: true });
 });
 
 syncControls();
