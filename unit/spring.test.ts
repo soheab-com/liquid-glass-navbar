@@ -63,6 +63,20 @@ describe('createSpring', () => {
     expect(peak(0.6)).toBeGreaterThan(peak(0.8));
   });
 
+  it('does not run backwards when its first frame began before it started', () => {
+    const values: number[] = [];
+    const spring = createSpring(0, (value) => values.push(value), { response: 0.3 });
+    now = 100;
+    spring.to(100, 2000);
+    // The browser stamps a frame with its start, which can lie before the call that asked for it.
+    const [step] = queue;
+    queue = [];
+    step!(92);
+    expect(values.at(-1)).toBe(0);
+    frames(1);
+    expect(spring.value).toBeGreaterThan(0);
+  });
+
   it('keeps its velocity when retargeted mid-flight', () => {
     const spring = createSpring(0, () => {}, { response: 0.4 });
     spring.to(100);

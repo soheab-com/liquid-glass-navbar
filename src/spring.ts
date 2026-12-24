@@ -63,7 +63,8 @@ export function createSpring(
     onRest?.(value);
   };
   const step = (now: number): void => {
-    const dt = Math.min((now - last) / 1000, 0.1); // a stalled tab doesn't fling it
+    // A stalled tab doesn't fling it, and a frame that began before `to()` was called doesn't run it backwards.
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.1));
     last = now;
     // Substeps of at most 1/240 s keep stiff springs stable, and keep a slow frame rate in real time.
     const substeps = Math.max(4, Math.ceil(dt * 240));
