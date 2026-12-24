@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="How to use Liquid Glass Navbar, an iOS-style glass tab bar for the web. Every example is live.">
+<title>Liquid Glass Navbar docs</title>
+<link rel="describedby" href="llms.txt">
+<script src="theme-bootstrap.js"></script>
+<link rel="stylesheet" href="{{APP_CSS}}">
+{{PRELOAD}}<script type="module" src="{{APP_JS}}"></script>
+</head>
+<body>
+<a class="skip" href="#start">Skip to the docs</a>
+<header class="top">
+  <a class="home" href="#start">Liquid Glass Navbar</a>
+  <nav aria-label="Site"><a href="../">Builder</a><a href="https://github.com/soheab-com/liquid-glass-navbar">GitHub</a><button type="button" id="theme"></button></nav>
+</header>
+<div class="layout">
+<nav class="contents" aria-label="On this page"><details><summary>On this page</summary><ol></ol></details></nav>
+<main>
+
+<section id="start" class="intro">
+  <h1>Docs</h1>
+  <p class="lead">A glass tab bar in the style of iOS. You write the buttons, it adds the glass, the sliding highlight and the swipes. Every bar on this page is real, so learn it by playing with it.</p>
+  <figure class="live" data-live="play"></figure>
+  <p>Rather click one together? The <a href="../">builder</a> gives you the code.</p>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <p>It isn’t on npm, so install a version straight from GitHub. This is the latest, <a href="changelog/">v{{NAVBAR_VERSION}}</a>.</p>
+  <pre data-lang="sh">npm install 'git+https://github.com/soheab-com/liquid-glass-navbar.git#v{{NAVBAR_VERSION}}'</pre>
+</section>
+
+<section id="quick-start">
+  <h2>Quick start</h2>
+  <p>Write a <code>&lt;nav&gt;</code> with a button for each tab. Mark the icon, the label and the tab you start on.</p>
+  <pre data-lang="html">
+&lt;nav id="tabs" aria-label="Main"&gt;
+  &lt;button type="button" data-page="home" aria-current="page"&gt;
+    &lt;svg data-navbar-icon viewBox="0 0 24 24"&gt;…&lt;/svg&gt;
+    &lt;span data-navbar-label&gt;Home&lt;/span&gt;
+  &lt;/button&gt;
+  &lt;button type="button" data-page="map"&gt;
+    &lt;svg data-navbar-icon viewBox="0 0 24 24"&gt;…&lt;/svg&gt;
+    &lt;span data-navbar-label&gt;Map&lt;/span&gt;
+  &lt;/button&gt;
+&lt;/nav&gt;
+  </pre>
+  <p>Then turn it into a bar. Showing the right page is up to you.</p>
+  <pre data-lang="ts">
+import { mountLiquidGlassNavbar } from '@soheab-com/liquid-glass-navbar';
+import '@soheab-com/liquid-glass-navbar/navbar.css';
+
+const navbar = mountLiquidGlassNavbar(document.querySelector('#tabs')!, {
+  position: 'bottom',
+  onSelect: (tab) =&gt; showPage(tab.dataset.page),
+});
+  </pre>
+  <p>Call <code>navbar.destroy()</code> before you remove the <code>&lt;nav&gt;</code>. It leaves your markup as it was.</p>
+  {{api options: onSelect autoSelect enabled | methods: sync destroy}}
+</section>
+
+<section id="sections">
+  <h2>Tabs, actions and sections</h2>
+  <p>A <strong>tab</strong> is somewhere you go. An <strong>action</strong> does something, like opening search, and never becomes the current tab. A <strong>section</strong> gives a group its own pill.</p>
+  <figure class="live" data-live="sections"></figure>
+  <p>An item without a visible label needs an <code>aria-label</code>.</p>
+  {{api options: onAction labels equalWidth equalWidthOverflow | methods: setLabels setEqualWidth setItemVisibility setItemHidden update}}
+</section>
+
+<section id="links">
+  <h2>Links and routers</h2>
+  <p>If every tab is its own page, use links instead of buttons. Tapping one, or ending a swipe on it, follows it like any link.</p>
+  <pre data-lang="html">&lt;a href="/map"&gt;&lt;span data-navbar-label&gt;Map&lt;/span&gt;&lt;/a&gt;</pre>
+  <p>With a client-side router, let the router decide which tab is current:</p>
+  <pre data-lang="ts">
+const navbar = mountLiquidGlassNavbar(nav, { autoSelect: false });
+
+router.afterEach((to) =&gt; {
+  navbar.select(nav.querySelector(`a[href="${to.path}"]`)!);
+});
+  </pre>
+  {{api options: viewTransitionName warnOnMultipleCurrent hoverNavigation | methods: select | types: NavbarHoverOptions}}
+  <p id="hover-navigation"><code>hoverNavigation</code> is for links to parts of the same page: hovering or swiping over them scrolls there, and leaving brings you back.</p>
+</section>
+
+<section id="look">
+  <h2>Colours and glass</h2>
+  <p>By default the bar follows your page: dark glass where the page has a dark <code>color-scheme</code>, light glass elsewhere. Change what you like and take the code with you.</p>
+  <figure class="live" data-live="look"></figure>
+  <p>Chrome and other Chromium browsers bend the page behind the glass. Safari and Firefox can’t, so there it’s frosted, or it bends a copy of the elements you mark with <code>data-navbar-refract</code>.</p>
+  {{api options: colors background transparency lens glass quality position refractionSources | methods: setColors setBackground setTransparency setLens setGlass setPosition refreshColors refreshRefraction | types: NavbarColors NavbarLensOptions NavbarGlassOptions}}
+</section>
+
+<section id="swiping">
+  <h2>Swiping</h2>
+  <p>Press a tab and slide. The highlight follows your finger, stretches past the ends and keeps its speed when you let go. Lift on the tab you want.</p>
+  <figure class="live" data-live="swiping"></figure>
+  <p>Keep an item or section out of it with <code>data-navbar-no-swipe</code>. Tapping a tab twice scrolls to the top, like on an iPhone.</p>
+  {{api options: magnify animations doubleTap onItemDoubleTap | methods: setMagnify setAnimations | types: NavbarMagnifyOptions NavbarAnimations NavbarDoubleTapOptions}}
+</section>
+
+<section id="item-swipe">
+  <h2>Swiping on one item</h2>
+  <p>An item can have a swipe of its own. This last one jumps through the page: swipe up on it for the top, down for the bottom, or just tap it.</p>
+  <figure class="live" data-live="itemSwipe"></figure>
+  <p>Without a value the item reports swipes across the bar. Name directions to choose them, like <code>data-navbar-item-swipe="up"</code>. What a swipe does is up to you.</p>
+  {{api options: onItemSwipe onItemSwipeProgress itemSwipe | types: NavbarItemSwipeOptions NavbarItemSwipeProgress}}
+</section>
+
+<section id="reordering">
+  <h2>Reordering</h2>
+  <p>With <code>reorderable</code>, a focused tab moves with <kbd>Alt</kbd> and the arrow keys. Turn on reorder mode, for example from an Edit button, to drag them too.</p>
+  <figure class="live" data-live="reordering"></figure>
+  {{api options: reorderable onReorder reorderAnnouncement | methods: setReorderMode reorder}}
+</section>
+
+<section id="fit">
+  <h2>When it doesn’t fit</h2>
+  <p>Give the bar more rows, move what’s left behind More, or both. Drag the width to see what happens.</p>
+  <figure class="live" data-live="fit"></figure>
+  <p>Swipe onto More and it opens under your finger. Keep an item in the bar with <code>data-navbar-overflow="never"</code>, or choose its row with <code>data-navbar-row="2"</code>.</p>
+  {{api options: layout overflow maxRows onOverflowChange collapsible onCollapse onCollapseEnd onResize | methods: setLayout setOverflow openOverflow closeOverflow overflowItems setCollapsed collapsed | types: NavbarOverflowOptions NavbarCollapseOptions}}
+</section>
+
+<section id="popovers">
+  <h2>Badges and popovers</h2>
+  <p>A badge is a count, a dot or a status. A popover opens from an item, points at it, and closes on <kbd>Esc</kbd> or a tap outside. Tap Create.</p>
+  <figure class="live" data-live="popovers"></figure>
+  <p>For a button outside the bar, use <code>createAnchoredPopover(button, content)</code>.</p>
+  {{api methods: setBadge createPopover | types: NavbarBadge AnchoredPopoverOptions AnchoredPopover}}
+</section>
+
+<section id="scrolling">
+  <h2>While scrolling</h2>
+  <p>The bar can drop its labels on the way down and bring them back on the way up. It can also keep itself readable, if you mark dark or busy content with <code>data-navbar-backdrop="dark busy"</code>.</p>
+  <figure class="live" data-live="scrolling"></figure>
+  {{api options: scrollCompact compact onCompactChange contrast | methods: setScrollCompact setCompact compact setContrast setBackdrop | types: ScrollCompactOptions ContrastOptions BackdropSignal}}
+</section>
+
+<section id="context-actions">
+  <h2>Temporary actions</h2>
+  <p>Swap in other buttons for a while, for example while files are selected. The bar comes back exactly as it was.</p>
+  <figure class="live" data-live="actions"></figure>
+  {{api methods: showContextActions hideContextActions contextActive | types: ContextActionsOptions NavbarContextLook}}
+</section>
+
+<section id="saving">
+  <h2>Remembering the tab</h2>
+  <p>The bar stores nothing. Save the tab when it’s picked, and <code>select()</code> it again after a reload. That works for tabs behind More too, and doesn’t call <code>onSelect</code>.</p>
+  <pre data-lang="ts">
+const tabs = [...nav.querySelectorAll('button')];
+const navbar = mountLiquidGlassNavbar(nav, {
+  onSelect: (tab) =&gt; localStorage.setItem('tab', tab.dataset.page!),
+});
+
+const saved = tabs.find((tab) =&gt; tab.dataset.page === localStorage.getItem('tab'));
+if (saved) navbar.select(saved);
+  </pre>
+</section>
+
+<section id="frameworks">
+  <h2>React and Vue</h2>
+  <p>Render the <code>&lt;nav&gt;</code> yourself. The hook mounts the bar on it and cleans up after it.</p>
+  <pre data-lang="ts">
+import { useLiquidGlassNavbar } from '@soheab-com/liquid-glass-navbar/react';
+
+const ref = useRef&lt;HTMLElement&gt;(null);
+const navbar = useLiquidGlassNavbar(ref, {
+  position: 'bottom',
+  onSelect: (tab) =&gt; onOpen(tab.dataset.page!),
+});
+  </pre>
+  <p>In Vue it’s the same function from <code>/vue</code>, with a template ref and a function that returns the options.</p>
+  <p>Callbacks always see your latest state. Other options are read once, so change those with the methods of <code>navbar</code>. Let the bar decide which tab is selected.</p>
+</section>
+
+<section id="accessibility">
+  <h2>Keyboard and accessibility</h2>
+  <table>
+    <tbody>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Move between items, <kbd>↑</kbd> <kbd>↓</kbd> between rows</td></tr>
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>First and last item</td></tr>
+      <tr><td><kbd>Enter</kbd></td><td>Pick the item</td></tr>
+      <tr><td><kbd>Alt</kbd> and arrows</td><td>Move the item, with <code>reorderable</code></td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close More or a popover</td></tr>
+    </tbody>
+  </table>
+  <p>Items stay your own buttons and links, so screen readers know them. Reduce Motion, Reduce Transparency, Increase Contrast and Windows’ contrast themes are followed.</p>
+  {{api options: keyboardNavigation}}
+</section>
+
+<section id="browsers">
+  <h2>Browsers</h2>
+  <p>Chrome and Edge from 111, Safari from 16.2 and Firefox from 121. They all get the same bar and gestures. Only the way the glass bends what’s behind it differs.</p>
+</section>
+
+<section id="reference">
+  <h2>Reference</h2>
+  <p id="options">Options go into <code>mountLiquidGlassNavbar(nav, options)</code>, and all of them are optional. <span id="methods">Methods are on the object it returns.</span> You’ll find most of them with the feature they belong to, above.</p>
+  <details class="api" id="attributes"><summary>HTML attributes<span>{{ATTRIBUTE_COUNT}}</span></summary><dl>
+    {{attribute data-navbar-icon, data-navbar-label :: The item’s icon and label.}}
+    {{attribute aria-current="page" :: The current tab.}}
+    {{attribute data-navbar-section :: A group with its own pill.}}
+    {{attribute data-navbar-action :: An action instead of a tab.}}
+    {{attribute data-navbar-key :: On an item or section: keeps it the same one through update().}}
+    {{attribute data-navbar-hide-icon, data-navbar-hide-label :: Hides one of them. Hiding both hides the item.}}
+    {{attribute data-navbar-hidden="false" :: In markup for update(): shows an item again that setItemHidden() hid.}}
+    {{attribute data-navbar-no-swipe :: Keeps an item or section out of swipes.}}
+    {{attribute data-navbar-no-hover :: Keeps an item or section out of hoverNavigation.}}
+    {{attribute data-navbar-item-swipe="up down" :: Reports swipes on the item. Without a value: across the bar.}}
+    {{attribute data-navbar-double-tap="none" :: What a double tap does here: top, none, or your own word for onItemDoubleTap.}}
+    {{attribute data-navbar-row="2" :: The row of an item or section.}}
+    {{attribute data-navbar-equal :: Equal widths within a section.}}
+    {{attribute data-navbar-max-visible="3" :: How many items of a section stay out of More. Also by width: 0:2 900:none.}}
+    {{attribute data-navbar-overflow="never" :: Never goes behind More.}}
+    {{attribute data-navbar-collapsed-current :: Stands in for the current tab while its row is collapsed.}}
+    {{attribute data-navbar-backdrop="dark busy" :: On page content: what it’s like behind the bar.}}
+    {{attribute data-navbar-refract="scroll" :: On page content: what Safari and Firefox bend a copy of. Leave out scroll for fixed backdrops.}}
+  </dl></details>
+  <details class="api" id="css"><summary>CSS variables<span>{{VARIABLE_COUNT}}</span></summary><dl>
+    {{attribute --lg-nav-accent, --lg-nav-muted :: Selected and other items.}}
+    {{attribute --lg-nav-icon-accent, --lg-nav-label-accent, --lg-nav-icon-color, --lg-nav-label-color :: The same, for icons and labels apart.}}
+    {{attribute --lg-nav-surface, --lg-nav-opaque, --lg-nav-background :: The glass, its solid form, and a background of your own.}}
+    {{attribute --lg-nav-rim, --lg-nav-highlight, --lg-nav-shadow :: Edge, light and shadow.}}
+    {{attribute --lg-nav-font :: The font.}}
+    {{attribute --lg-nav-offset, --lg-nav-z :: Distance from the edge, and stacking order.}}
+    {{attribute --lg-nav-badge, --lg-nav-badge-color :: Badges.}}
+    {{attribute --lg-popover-background, --lg-popover-color, --lg-popover-radius :: Popovers and the More menu.}}
+    <div class="member"><dt>All of them</dt><dd class="names">{{VARIABLES}}</dd></div>
+  </dl></details>
+  {{rest}}
+  <details class="api" id="types"><summary>Everything it exports<span>{{TYPE_COUNT}}</span></summary><div class="exports" id="complete-api">{{TYPES}}</div></details>
+</section>
+
+<footer><p>Open source under the MPL-2.0. <a href="changelog/">Changelog</a> · <a href="llms.txt">Docs for AI tools</a></p><p>An independent take on the look, not affiliated with Apple.</p></footer>
+</main>
+</div>
+</body>
+</html>

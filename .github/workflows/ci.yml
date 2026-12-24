@@ -22,6 +22,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The site imports the navbar by its package name, so it needs dist/ (npm ci builds it).
       - name: Type check
         run: npm run check
       - name: Lint and format
@@ -34,6 +35,8 @@ jobs:
         run: npm run build
       - name: Import without a DOM
         run: npm run test:ssr
+      - name: Builder and docs
+        run: node site/build.mjs
       - name: Bundle size
         run: npm run size
       - name: Pack and install
