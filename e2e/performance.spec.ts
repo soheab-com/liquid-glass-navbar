@@ -39,7 +39,10 @@ const fillPage = (page: Page, top: number) =>
     );
   }, top);
 
-test('scrolling samples what is behind the glass a few times a second, and once more at the end', async ({ page }) => {
+test('scrolling samples what is behind the glass a few times a second, and once more at the end', async ({
+  page,
+  browserName,
+}) => {
   await mount(page, items);
   await fillPage(page, 1500);
   await count(page, 'hitTests');
@@ -51,8 +54,10 @@ test('scrolling samples what is behind the glass a few times a second, and once 
     }
     return performance.now() - start;
   });
-  // 21 points per look, at most one look per 150 ms.
-  expect(await counted(page)).toBeLessThanOrEqual(21 * (Math.ceil(elapsed / 150) + 1));
+  // 21 points per look and at most one look per 150 ms. Where the surroundings can't be mirrored, a look also takes
+  // up to 20 points around the glass.
+  const points = browserName === 'chromium' ? 21 : 41;
+  expect(await counted(page)).toBeLessThanOrEqual(points * (Math.ceil(elapsed / 150) + 1));
   await expect(page.locator('#nav')).toHaveClass(/lg-navbar__glass--busy/);
 });
 
