@@ -42,22 +42,44 @@ const result = await esbuild.build({
   format: 'esm',
   target: 'es2022',
   outdir: assets,
-  loader: { '.jpg': 'file' },
+  loader: { '.jpg': 'file', '.webp': 'file' },
   entryNames: '[name]-[hash]',
   chunkNames: '[name]-[hash]',
   metafile: true,
   logLevel: 'warning',
 });
+// Pages that share a stylesheet share one file, so going from the docs to their settings doesn't download it twice.
+const styles = new Map();
+async function stylesheet(file) {
+  const css = await readFile(file, 'utf8');
+  const existing = styles.get(css);
+  if (existing && existing !== file) await rm(file);
+  else styles.set(css, file);
+  return existing ?? file;
+}
+/** The chunks a script imports, and the chunks those import, so the browser fetches them all at once. */
+function importsOf(file, found = new Set()) {
+  for (const { path: chunk, kind } of result.metafile.outputs[file].imports) {
+    if (kind !== 'import-statement' || found.has(chunk)) continue;
+    found.add(chunk);
+    importsOf(chunk, found);
+  }
+  return found;
+}
 const changelog = await readFile('src/docs/changelog.html', 'utf8');
 for (const page of pages) {
   const [js, info] = Object.entries(result.metafile.outputs).find(([, output]) => output.entryPoint === page.entry);
   const target = path.join(out, page.html);
   const from = path.dirname(target);
   await mkdir(from, { recursive: true });
+  const css = await stylesheet(info.cssBundle);
+  const preload = [...importsOf(js)].map((chunk) => `<link rel="modulepreload" href="${path.relative(from, chunk)}">\n`).join('');
   const html = (await readFile(page.template, 'utf8'))
     .replace('{{APP_JS}}', path.relative(from, js))
-    .replace('{{APP_CSS}}', path.relative(from, info.cssBundle))
-    .replace('{{CHANGELOG}}', changelog.trimEnd())
+    .replace('{{APP_CSS}}', path.relative(from, css))
+    .replace('{{PRELOAD}}', preload)
+    // As a function: release notes may contain `$&` and the like, which a replacement string would expand.
+    .replace('{{CHANGELOG}}', () => changelog.trimEnd())
     .replace('{{PACKAGE_API}}', () => api)
     .replaceAll('{{NAVBAR_VERSION}}', navbar.version)
     .replace('{{NAVBAR_PUBLISHED}}', release.publishedAt);
