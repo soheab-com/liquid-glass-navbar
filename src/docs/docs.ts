@@ -232,7 +232,15 @@ function mountDemo(host: HTMLElement, demo: Demo, id: string): () => void {
   let navbar: LiquidGlassNavbar | undefined;
   let codeTab: 'ts' | 'html' = saved.codeTab === 'html' ? 'html' : 'ts';
 
+  // A slider sends several changes a frame; mount the bar again once for all of them.
+  let renderFrame = 0;
+  const scheduleRender = (): void => {
+    if (!renderFrame) renderFrame = requestAnimationFrame(render);
+  };
+
   function render(): void {
+    cancelAnimationFrame(renderFrame);
+    renderFrame = 0;
     // Where each tab was, so the new bar can glide from there instead of jumping.
     const before = new Map<string, DOMRect>();
     for (const item of stage.querySelectorAll<HTMLElement>('nav button, nav a')) {
@@ -267,17 +275,29 @@ function mountDemo(host: HTMLElement, demo: Demo, id: string): () => void {
 
   function renderCode(): void {
     const text = codeTab === 'ts' ? exampleCode(demo.source, state) : demo.html(state);
-    code.innerHTML = `<div class="dd-code-head" role="tablist" aria-label="Code">
-      <button type="button" role="tab" data-tab="ts" aria-selected="${codeTab === 'ts'}">TypeScript</button>
-      <button type="button" role="tab" data-tab="html" aria-selected="${codeTab === 'html'}">HTML</button>
+    code.innerHTML = `<div class="dd-code-head" role="group" aria-label="Code">
+      <button type="button" data-tab="ts" aria-pressed="${codeTab === 'ts'}">TypeScript</button>
+      <button type="button" data-tab="html" aria-pressed="${codeTab === 'html'}">HTML</button>
       <button type="button" class="dd-copy">Copy</button></div>
       <pre tabindex="0"><code>${highlight.highlight(text, { language: codeTab }).value}</code></pre>`;
     for (const button of code.querySelectorAll<HTMLButtonElement>('[data-tab]')) {
-      button.addEventListener('click', () => { codeTab = button.dataset.tab === 'html' ? 'html' : 'ts'; persist(); renderCode(); });
+      button.addEventListener('click', () => {
+        codeTab = button.dataset.tab === 'html' ? 'html' : 'ts';
+        persist();
+        renderCode();
+        // The buttons are new; keep keyboard focus on the one that was pressed.
+        code.querySelector<HTMLButtonElement>(`[data-tab="${codeTab}"]`)?.focus({ preventScroll: true });
+      });
     }
-    code.querySelector('.dd-copy')?.addEventListener('click', async (event) => {
-      await navigator.clipboard.writeText(text);
-      (event.currentTarget as HTMLButtonElement).textContent = 'Copied';
+    const copy = code.querySelector<HTMLButtonElement>('.dd-copy');
+    copy?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Copy blocked';
+      }
+      setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
     });
   }
 
@@ -317,7 +337,7 @@ function mountDemo(host: HTMLElement, demo: Demo, id: string): () => void {
       persist();
       resetButton.hidden = !changed();
       if (control.key === 'width') frame.style.width = `${n(state, 'width')}%`;
-      else render();
+      else scheduleRender();
     };
     input.addEventListener(control.type === 'range' || control.type === 'color' ? 'input' : 'change', apply);
     const text = document.createElement('span');

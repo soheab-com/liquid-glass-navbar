@@ -250,7 +250,7 @@ pre {
   font-weight: 600;
 }
 .dd-code-head button:hover { color: var(--ink); }
-.dd-code-head button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--lake); }
+.dd-code-head button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--lake); }
 .dd-code-head .dd-copy { margin-left: auto; }
 
 .dd-table { overflow-x: auto; margin: 18px 0; border-radius: 20px; }
