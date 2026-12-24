@@ -49,14 +49,14 @@
 html { scroll-padding-top: 84px; background: var(--glacier); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body { margin: 0; color: var(--ink); }
-/* The lake, softened, behind everything. */
+/* The lake, softened, behind everything. lake-blurred.webp is lake.jpg at 192px wide with a 5.8px blur and
+   125% saturation, so the browser doesn't run a full-screen blur filter for it. */
 body::before {
   content: "";
   position: fixed;
   inset: -60px;
   z-index: -1;
-  background: url('../images/lake.jpg') center 30% / cover;
-  filter: blur(46px) saturate(1.25);
+  background: url('../images/lake-blurred.webp') center 30% / cover;
   opacity: .55;
 }
 body::after {
@@ -82,10 +82,14 @@ code { font-family: var(--mono); font-size: .86em; }
 /* Frosted glass, shared by the header, contents and cards. */
 .dd-top, .dd-toc-panel, .dd-card, .dd-table, .dd-main > section > pre {
   background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(1.7);
-  backdrop-filter: blur(24px) saturate(1.7);
   border: 1px solid var(--edge);
   box-shadow: inset 0 1px 0 var(--rim), var(--shadow);
+}
+/* Only the header has content passing under it. The rest sit on the lake, which is already blurred: blurring it again
+   for some fifty cards and tables looks the same and makes phones drop frames while scrolling. */
+.dd-top {
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  backdrop-filter: blur(24px) saturate(1.7);
 }
 
 .dd-top {
@@ -287,8 +291,6 @@ pre {
     padding: 12px 18px;
     border-radius: 20px;
     background: var(--glass);
-    -webkit-backdrop-filter: blur(24px) saturate(1.7);
-    backdrop-filter: blur(24px) saturate(1.7);
     border: 1px solid var(--edge);
     box-shadow: inset 0 1px 0 var(--rim), var(--shadow);
     cursor: pointer;
@@ -393,8 +395,6 @@ pre {
   border: 1px solid var(--edge);
   border-radius: 24px;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(1.7);
-  backdrop-filter: blur(24px) saturate(1.7);
   box-shadow: inset 0 1px 0 var(--rim), var(--shadow);
 }
 .ds-group legend { float: left; width: 100%; margin-bottom: 10px; padding: 0; font: 680 1.2rem/1.3 var(--display); letter-spacing: -.02em; }
