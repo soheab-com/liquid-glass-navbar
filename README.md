@@ -390,6 +390,18 @@ npm run test:e2e   # end-to-end tests in Chromium, Firefox and WebKit (Playwrigh
 
 Run `npx playwright install` once to download the browsers.
 
+## The builder and docs
+
+[site/](site) holds everything on [soheab.com/navbar-builder](https://soheab.com/navbar-builder/): the builder, the docs and the changelog page. It's built from the navbar in this repository, so the two can't drift apart.
+
+```sh
+npm run build:site   # builds the navbar, then site/dist
+```
+
+- `site/dist/` is a static site. Building there puts it live where a server points at that folder; `OUT=some/dir node site/build.mjs` builds somewhere else first. Serve `index.html` files without caching and `assets/` (named by content) with long caching.
+- The docs' options, methods and types come from the navbar's own types. `{{api …}}` in [site/src/docs/index.html](site/src/docs/index.html) says which belong to a section; any that no section names are listed at the end by themselves. The changelog page is this repository's [CHANGELOG.md](CHANGELOG.md).
+- Custom CSS in the builder can arrive through a shared link, so it's untrusted. The browser parses it, only style rules are kept, rules with `url()`, `@import` or escapes are dropped, and the rest is scoped to the navbar. Serve the builder with a Content Security Policy that blocks other origins too.
+
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.

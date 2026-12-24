@@ -66,7 +66,7 @@
     }
   },
   "scripts": {
-    "check": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json && tsc -p site/tsconfig.json",
     "demo": "node scripts/serve.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
@@ -78,7 +78,8 @@
     "check:links": "node scripts/check-links.mjs",
     "size": "size-limit",
     "test:visual": "playwright test -c playwright.visual.config.ts",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "build:site": "npm run build && node site/build.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
@@ -89,6 +90,7 @@
     "@types/react-dom": "^19.3.0",
     "axe-core": "^4.14.1",
     "esbuild": "0.28.1",
+    "highlight.js": "^11.12.0",
     "jsdom": "^31.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
