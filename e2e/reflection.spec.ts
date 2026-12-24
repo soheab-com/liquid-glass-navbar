@@ -39,10 +39,13 @@ const bar = (page: Page, name: string) => page.locator(`nav[aria-label="${name}"
 test('the top edge picks up the colour of what is above the glass', async ({ page }) => {
   await open(page);
   // Between the first two items, just inside the rim: blue under the sky, warm under the fire.
-  const sky = await pixel(page, bar(page, 'Dark, sky'), 0.68, 4);
-  const fire = await pixel(page, bar(page, 'Dark, fire'), 0.33, 4);
-  expect(sky.b - sky.r).toBeGreaterThan(12);
-  expect(fire.r - fire.b).toBeGreaterThan(8);
+  // Sampled light arrives a moment after mounting and eases in, later still on a busy machine.
+  const warmth = async (name: string, x: number) => {
+    const { r, b } = await pixel(page, bar(page, name), x, 4);
+    return r - b;
+  };
+  await expect.poll(() => warmth('Dark, sky', 0.68), { timeout: 10_000 }).toBeLessThan(-12);
+  await expect.poll(() => warmth('Dark, fire', 0.33), { timeout: 10_000 }).toBeGreaterThan(8);
 });
 
 test('without its surroundings the rim stays neutral, and --lg-nav-reflection: 0 turns the light off', async ({
@@ -50,10 +53,14 @@ test('without its surroundings the rim stays neutral, and --lg-nav-reflection: 0
 }) => {
   await open(page);
   const glass = bar(page, 'Dark, sky');
-  const lit = await pixel(page, glass, 0.68, 4);
+  const blue = async () => {
+    const { r, b } = await pixel(page, glass, 0.68, 4);
+    return b - r;
+  };
+  await expect.poll(blue, { timeout: 10_000 }).toBeGreaterThan(12);
+  const lit = await blue();
   await page.addStyleTag({ content: 'nav { --lg-nav-reflection: 0 }' });
-  const off = await pixel(page, glass, 0.68, 4);
-  expect(lit.b - lit.r).toBeGreaterThan(off.b - off.r + 8);
+  expect(lit).toBeGreaterThan((await blue()) + 8);
 });
 
 test('Reduce Transparency leaves the reflection out', async ({ page, browserName }) => {
