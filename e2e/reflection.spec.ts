@@ -6,7 +6,11 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
  */
 async function pixel(page: Page, target: Locator, x: number, y: number): Promise<{ r: number; g: number; b: number }> {
   const box = (await target.boundingBox())!;
-  const image = (await page.screenshot()).toString('base64');
+  // One image pixel per CSS pixel, also where the project emulates a denser screen.
+  const shot = await page.screenshot({ scale: 'css' });
+  // Kept with the report, to see what went wrong in a browser that isn't at hand.
+  await test.info().attach('viewport', { body: shot, contentType: 'image/png' });
+  const image = shot.toString('base64');
   return page.evaluate(
     async ({ image, x, y }) => {
       const source = new Image();
