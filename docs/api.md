@@ -1,6 +1,6 @@
 # Liquid Glass Navbar API index
 
-Start with the [README quick start](../README.md#quick-start) for installation, example markup, and a mount call. Install from npm (or a Git tag). The package ships compiled ESM with declarations, so the JavaScript needs no bundler; load `navbar.css` yourself. When integrating a pinned version, read the types at that tag.
+Start with the [README quick start](../README.md#quick-start) for installation, example markup, and a mount call. Install it from a Git tag; it isn't on npm. The package ships compiled ESM with declarations, so the JavaScript needs no bundler; load `navbar.css` yourself. When integrating a pinned version, read the types at that tag.
 
 ```ts
 import { mountLiquidGlassNavbar } from '@soheab-com/liquid-glass-navbar';
