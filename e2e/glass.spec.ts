@@ -22,6 +22,6 @@ test('without a marked backdrop, copy-mode engines keep frosted glass', async ({
   await page.goto('/tests/glass-plain.html');
   await page.waitForFunction(() => document.documentElement.dataset.ready === 'true');
   await page.waitForTimeout(300);
-  const filter = await page.locator('#nav').evaluate((nav) => getComputedStyle(nav, '::before').backdropFilter);
+  const filter = await page.locator('#nav').evaluate((nav) => getComputedStyle(nav).backdropFilter);
   expect(filter).toMatch(/blur\((?!0px)[\d.]+px\)/);
 });

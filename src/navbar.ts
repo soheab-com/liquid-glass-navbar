@@ -12,6 +12,7 @@ import {
   ITEM_SELECTOR,
   isAction,
   isAvailable,
+  isLowMemoryDevice,
   overflowSettings,
   px,
   rowOf,
@@ -36,6 +37,7 @@ import type {
   More,
   NavbarAnimations,
   NavbarColors,
+  NavbarGlassOptions,
   NavbarItem,
   NavbarItemSwipeProgress,
   NavbarLayout,
@@ -77,9 +79,12 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
   const removeTransition = mountViewTransition(nav, options.viewTransitionName);
   if (removeTransition) disposer.add(removeTransition);
   const mode = refractionMode();
+  const reducedQuality = options.quality === 'reduced' || (options.quality !== 'full' && isLowMemoryDevice());
+  nav.classList.toggle('lg-navbar--reduced', reducedQuality);
+  nav.classList.toggle('lg-navbar--own-blur', mode !== 'backdrop');
   const refraction =
     mode && (mode !== 'copy' || options.refractionSources !== false)
-      ? mountRefraction(nav, mode, options.refractionSources || undefined)
+      ? mountRefraction(nav, mode, options.refractionSources || undefined, reducedQuality)
       : undefined;
   const rims = createRims();
   const tint = createBackdropTint(nav, disposer, refraction);
@@ -1362,6 +1367,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     }
     const sectionStyles = [
       '--lg-nav-refraction-filter',
+      '--_lg-reflect',
       '--lg-nav-blur',
       '--lg-nav-rim',
       '--lg-nav-highlight',
@@ -2308,6 +2314,33 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     }
   }
 
+  const GLASS_RANGES = { blur: 60, bend: 2, dispersion: 4, reflection: 1, gloss: 1 } as const;
+  const GLASS_VARIABLES = ['--_lg-diffuse', '--lg-nav-reflection', '--lg-nav-gloss', '--lg-nav-light-angle'] as const;
+  const authoredGlass = GLASS_VARIABLES.map((property) => nav.style.getPropertyValue(property));
+  function setGlass(glass: NavbarGlassOptions = {}): void {
+    for (const [name, max] of Object.entries(GLASS_RANGES) as [keyof typeof GLASS_RANGES, number][]) {
+      const value = glass[name];
+      if (value !== undefined && !(value >= 0 && value <= max))
+        throw new RangeError(`Glass ${name} must be between 0 and ${max}.`);
+    }
+    if (glass.lightAngle !== undefined && !Number.isFinite(glass.lightAngle))
+      throw new RangeError('Glass lightAngle must be a finite number.');
+    for (const style of ['clear', 'tinted']) nav.classList.toggle(`lg-navbar--glass-${style}`, glass.style === style);
+    const values = [
+      // The stylesheet multiplies the blur by the tint; undo that, so it comes out as asked.
+      glass.blur === undefined ? '' : `calc(${glass.blur}px / var(--lg-nav-tint, .4))`,
+      glass.reflection === undefined ? '' : String(glass.reflection),
+      glass.gloss === undefined ? '' : String(glass.gloss),
+      glass.lightAngle === undefined ? '' : `${glass.lightAngle}deg`,
+    ];
+    GLASS_VARIABLES.forEach((property, index) => {
+      const value = values[index] || authoredGlass[index];
+      if (value) nav.style.setProperty(property, value);
+      else nav.style.removeProperty(property);
+    });
+    refraction?.setBend(glass.bend, glass.dispersion);
+  }
+
   // Each colour becomes a CSS variable on the bar; leaving one out falls back to the theme.
   const COLOR_VARIABLES: Record<keyof NavbarColors, string> = {
     selected: '--lg-nav-accent',
@@ -3110,6 +3143,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
       { handoff: showHandoff, away: stepAway },
     );
   setLens(options.lens);
+  setGlass(options.glass);
   tint.setContrast(options.contrast);
   setScrollCompact(options.scrollCompact);
   setMagnify(options.magnify);
@@ -3141,6 +3175,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     setColors,
     refreshColors,
     setLens,
+    setGlass,
     setCollapsed,
     get collapsed() {
       return gesture?.collapseBeforePreview ?? collapsed;
@@ -3274,6 +3309,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
       nav.style.removeProperty('--lg-nav-background');
       nav.style.removeProperty('--lg-nav-tint');
       setColors();
+      setGlass();
       for (const name of [...nav.classList])
         if (name === 'lg-navbar' || name.startsWith('lg-navbar--')) nav.classList.remove(name);
       lens.remove();

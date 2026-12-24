@@ -11,6 +11,7 @@ tests/fixture.js
 test-results/
 playwright-report/
 tests/glass.js
+tests/reflection.js
 perf-results/
 tests/react.js
 tests/vue.js

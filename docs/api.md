@@ -22,6 +22,9 @@ Supply a nav element containing buttons or `<a href="…">` items. Mark the star
 | Let an item answer its own swipe | `data-navbar-item-swipe`, `onItemSwipe(item, direction)`, `NavbarSwipeDirection`, `itemSwipe` (`NavbarItemSwipeOptions`, including `indicator`), `onItemSwipeProgress` (`NavbarItemSwipeProgress`), and the [README example](../README.md#swipe-on-an-item) |
 | Preview sections on hover or swipe | `hoverNavigation`, `NavbarHoverOptions`, and `data-navbar-no-hover` |
 | Style the lens | `lens`, `setLens(options)`, `NavbarLensOptions`, and `NavbarLensStyle` |
+| Style the glass | `glass`, `setGlass(options)` and `NavbarGlassOptions`; see [Adjust the glass](../README.md#adjust-the-glass) |
+| Style the labels | `--lg-nav-font`, `--lg-nav-label-size`, `--lg-nav-label-weight`, `--lg-nav-label-tracking`; see [Labels](../README.md#labels) |
+| Lighten the glass for slower devices | `quality` (`'auto'`, `'full'`, `'reduced'`) and [Performance](../README.md#performance) |
 | Refresh inherited colors | `setColors(colors)`, `refreshColors()`, `ContrastOptions.halo` and `ContrastOptions.glow` |
 | Keyboard | `keyboardNavigation`, `reorderable`, `reorderAnnouncement`, and `--lg-nav-focus` |
 | Use from React or Vue | `useLiquidGlassNavbar` from `@soheab-com/liquid-glass-navbar/react` or `/vue` |
