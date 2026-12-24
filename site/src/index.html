@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Design a Liquid Glass navbar, try it on a phone, tablet or desktop, and copy the code.">
+<meta name="robots" content="noindex">
+<title>Navbar builder</title>
+<link rel="stylesheet" href="{{APP_CSS}}">
+{{PRELOAD}}<script type="module" src="{{APP_JS}}"></script>
+</head>
+<body>
+<header class="nb-top">
+  <h1>Navbar builder</h1>
+  <nav class="nb-links" aria-label="Source code">
+    <a href="https://github.com/soheab-com/liquid-glass-navbar">Navbar on GitHub</a>
+    <a href="https://github.com/soheab-com/liquid-glass-navbar-builder">Builder on GitHub</a>
+  </nav>
+  <div class="nb-top-actions">
+    <span id="status" class="nb-status" role="status"></span>
+    <button type="button" id="share" class="nb-button nb-primary">Copy link</button>
+  </div>
+</header>
+<main class="nb-layout">
+  <div class="nb-workspace">
+    <section class="nb-preview" aria-label="Preview">
+      <div class="nb-preview-tools">
+        <div class="nb-device" role="group" aria-label="Device">
+          <button type="button" data-device="phone" aria-pressed="true">Phone</button>
+          <button type="button" data-device="tablet" aria-pressed="false">Tablet</button>
+          <button type="button" data-device="desktop" aria-pressed="false">Desktop</button>
+        </div>
+        <label class="nb-backdrop">Backdrop <select id="backdrop"></select></label>
+        <button type="button" id="reset" class="nb-button">Reset all</button>
+      </div>
+      <div id="frame" class="nb-frame" data-device="phone">
+        <div class="nb-content" role="region" aria-label="Scrollable sample page" tabindex="0">
+          <article class="nb-story nb-story--lake">
+            <div class="nb-story-image" data-navbar-backdrop="dark busy" role="img" aria-label="Mountain peaks reflected in a still lake"></div>
+            <div class="nb-story-copy">
+              <h2>Where the water meets the mountains</h2>
+              <p>At first light, the lake mirrors the peaks. Follow the shoreline past the cabins and watch the colors change as the sun rises.</p>
+            </div>
+          </article>
+          <article class="nb-story nb-story--meadow">
+            <div class="nb-story-image" data-navbar-backdrop="busy" role="img" aria-label="Sunrise over a misty meadow"></div>
+            <div class="nb-story-copy">
+              <h2>Across the meadow</h2>
+              <p>Morning mist hangs above the field. Take the trail along the trees for a view of the valley opening up below.</p>
+              <p>Stay on the ridge as the path curves back toward the lake. The last stretch follows a line of pines with glimpses of the water through the branches.</p>
+            </div>
+          </article>
+        </div>
+        <div id="stage"></div>
+      </div>
+      <div class="nb-glass-controls">
+        <label for="transparency">Transparency</label>
+        <input type="range" id="transparency" min="0" max="100">
+        <output id="transparency-value" for="transparency"></output>
+        <label class="nb-check"><input type="checkbox" id="transparency-auto"> Theme default</label>
+      </div>
+    </section>
+    <aside class="nb-panel" aria-label="Options">
+      <div class="nb-presets">
+        <label for="preset">Presets</label>
+        <select id="preset">
+          <option value="">Choose a preset</option>
+          <option value="clear">Clear glass</option>
+          <option value="tinted">Tinted dark glass</option>
+          <option value="dock">Compact dock</option>
+          <option value="sidebar">Sidebar</option>
+        </select>
+        <button type="button" id="apply-preset" class="nb-button" disabled>Apply</button>
+      </div>
+      <details open data-default-open>
+        <summary>Layout</summary>
+        <div class="nb-options">
+          <label class="nb-field">Position <select id="position"></select></label>
+          <label class="nb-check"><input type="checkbox" id="labels"> Labels</label>
+          <label class="nb-check"><input type="checkbox" id="equal-width"> Equal width tabs</label>
+          <label class="nb-field nb-sub" id="equal-overflow-row">When it doesn't fit <select id="equal-overflow"><option value="natural">Use natural widths</option><option value="truncate">Cut off labels</option><option value="grow">Make the bar wider</option></select></label>
+          <label class="nb-check"><input type="checkbox" id="sectioned"> Separate sections</label>
+          <label class="nb-check"><input type="checkbox" id="section-equal"> Equal width within sections</label>
+          <label class="nb-field">Items per section <input id="section-max-visible" type="number" min="1" max="16" placeholder="Auto"></label>
+          <label class="nb-check"><input type="checkbox" id="reorderable"> Reorderable</label>
+          <label class="nb-check nb-sub" id="reorder-mode-row" hidden><input type="checkbox" id="reorder-mode"> Drag to reorder in preview</label>
+          <label class="nb-field" id="layout-row">Rows <select id="layout"><option value="row">One row</option><option value="wrap">Wrap in one pill</option><option value="rows">A pill per row</option></select></label>
+          <div id="collapse-controls" hidden>
+            <label class="nb-check"><input type="checkbox" id="collapsible"> Collapsible rows</label>
+            <label class="nb-check"><input type="checkbox" id="start-collapsed"> Start collapsed</label>
+          </div>
+          <label class="nb-field">More button <select id="overflow"><option value="none">Off</option><option value="menu">Menu</option><option value="expand">Row of icons</option></select></label>
+          <label class="nb-field nb-sub" id="overflow-trigger-row">More button <select id="overflow-trigger"><option value="more">Icon and label</option><option value="dots">Dots only (⋮)</option></select></label>
+          <label class="nb-check"><input type="checkbox" id="more-label"> Show More label</label>
+          <label class="nb-check"><input type="checkbox" id="close-overflow-scroll"> Close More on scroll</label>
+          <label class="nb-field">Items before More at 900 px <input id="desktop-max-visible" type="number" min="1" max="16" placeholder="Auto"></label>
+          <label class="nb-field nb-sub" id="expand-surface-row">Icons <select id="expand-surface"><option value="shared">In one pill</option><option value="individual">Separate glass</option></select></label>
+          <label class="nb-field nb-sub" id="max-rows-row">Rows before More <select id="max-rows"><option value="">No limit</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+          <label class="nb-field nb-sub" id="max-visible-row">Tabs before More <select id="max-visible"><option value="">As many as fit</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+        </div>
+      </details>
+      <details open data-default-open>
+        <summary>Look</summary>
+        <div class="nb-options">
+          <label class="nb-field">Theme <select id="theme"></select></label>
+          <label class="nb-field">Selected color <input type="color" id="accent"></label>
+          <label class="nb-field" id="unselected-color-row">Unselected color <input type="color" id="unselected"></label>
+          <label class="nb-check nb-sub"><input type="checkbox" id="unselected-auto"> Default unselected color</label>
+          <label class="nb-check"><input type="checkbox" id="icon-colors"> Separate icon colors</label>
+          <label class="nb-field nb-sub" data-icon-colors>Selected icon <input type="color" id="selected-icon"></label>
+          <label class="nb-field nb-sub" data-icon-colors>Unselected icon <input type="color" id="unselected-icon"></label>
+          <label class="nb-field">Background <select id="background"></select></label>
+          <label class="nb-field" data-show-for="solid gradient">Color <input type="color" id="color"></label>
+          <label class="nb-field" data-show-for="gradient">Second color <input type="color" id="color2"></label>
+          <label class="nb-field" data-show-for="gradient">Angle <input type="range" id="angle" min="0" max="360" step="5"> <output id="angle-value"></output></label>
+        </div>
+      </details>
+      <details>
+        <summary>Lens</summary>
+        <div class="nb-options">
+          <label class="nb-field">Style <select id="lens-style"><option value="glass">Glass</option><option value="tinted">Tinted</option><option value="outline">Outline</option></select></label>
+          <label class="nb-check"><input type="checkbox" id="lens-accent-auto"> Follow the selected icon color</label>
+          <label class="nb-field">Lens accent <input type="color" id="lens-accent"></label>
+          <label class="nb-check"><input type="checkbox" id="lens-background-auto"> Use the style’s lens fill</label>
+          <label class="nb-field">Lens fill <input type="color" id="lens-background"></label>
+          <label class="nb-field">Lens radius (px) <input id="lens-radius" type="number" min="0" max="999" placeholder="Auto"></label>
+          <label class="nb-field">Drag blur (px) <input id="lens-blur" type="number" min="0" max="12" step=".5"></label>
+          <label class="nb-field">Press scale <input id="lens-press-scale" type="number" min=".5" max="2" step=".01" placeholder="Auto"></label>
+          <label class="nb-field">Drag scale <input id="lens-drag-scale" type="number" min=".5" max="2" step=".01" placeholder="Auto"></label>
+        </div>
+      </details>
+      <details>
+        <summary>Behavior</summary>
+        <div class="nb-options">
+          <label>Hover navigation <select id="hover-navigation"><option value="off">Off</option><option value="preview">Preview and return</option><option value="keep">Scroll and keep</option></select></label>
+          <label class="nb-check" id="hover-group-row" hidden><input type="checkbox" id="hover-group"> Preview a second swipe-linked bar</label>
+          <label id="hover-delay-row" hidden>Preview delay (ms) <input id="hover-delay" type="number" min="0" max="5000" step="100"></label>
+          <label class="nb-check"><input type="checkbox" id="magnify"> Magnify icons under the pointer</label>
+          <label class="nb-check"><input type="checkbox" id="animations"> Smooth animations</label>
+          <label class="nb-check"><input type="checkbox" id="scroll-compact"> Compact while scrolling down</label>
+          <label class="nb-check"><input type="checkbox" id="contrast"> Adaptive contrast</label>
+          <label class="nb-check nb-sub" id="adaptive-tint-row"><input type="checkbox" id="adaptive-tint"> Add tint over busy content</label>
+          <label class="nb-check"><input type="checkbox" id="context-actions"> Context actions example</label>
+          <button type="button" id="try-context" class="nb-button nb-sub" hidden>Show context actions</button>
+          <p class="nb-hint">Scroll the preview to try compact and contrast. The photos are marked as dark, detailed content.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Custom CSS</summary>
+        <div class="nb-options">
+          <textarea id="custom-css" class="nb-css" aria-label="Custom CSS" rows="7" spellcheck="false" aria-describedby="custom-css-help" placeholder=":scope { border-radius: 18px; }&#10;[data-navbar-label] { letter-spacing: .02em; }"></textarea>
+          <p id="custom-css-help" class="nb-hint">Applies to the navbar only. <code>:scope</code> is the navbar itself. Rules with <code>url()</code>, <code>@import</code> or escapes are left out.</p>
+          <p id="custom-css-note" class="nb-hint nb-warn" role="status"></p>
+        </div>
+      </details>
+      <details>
+        <summary>Items</summary>
+        <div class="nb-options">
+          <ol id="items" class="nb-items"></ol>
+          <button type="button" id="add-item" class="nb-button">Add item</button>
+        </div>
+      </details>
+    </aside>
+  </div>
+  <details class="nb-code" open>
+    <summary>Generated code</summary>
+    <div class="nb-code-head">
+      <div role="tablist" aria-label="Code format">
+        <button type="button" role="tab" data-code-tab="html">HTML</button>
+        <button type="button" role="tab" data-code-tab="ts">TypeScript</button>
+        <button type="button" role="tab" data-code-tab="css">CSS</button>
+      </div>
+      <button type="button" id="copy" class="nb-button">Copy</button>
+    </div>
+    <pre tabindex="0" role="tabpanel" aria-label="Generated code"><code id="code"></code></pre>
+  </details>
+</main>
+</body>
+</html>
