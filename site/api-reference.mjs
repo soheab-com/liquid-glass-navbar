@@ -1,8 +1,8 @@
-// The docs' reference, from the installed package's own types, so it can't fall behind them.
+// The docs' reference, from the navbar's own types, so it can't fall behind them.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import ts from 'typescript';
-import { color, escape } from '../src/docs/highlight.mjs';
+import { color, escape } from './src/docs/highlight.mjs';
 
 // What the types don't say in a comment.
 const notes = {
@@ -56,14 +56,16 @@ export async function readApi(root) {
   const pick = (kind, wanted) => members(owners[kind]).filter(({ key }) => wanted(key));
 
   return {
-    has: (name) => types.has(name),
-    /** `options: a b | methods: c | types: D`. Names the installed version doesn't have yet are left out. */
+    /** `options: a b | methods: c | types: D`. */
     section(text) {
       return fold('Options and methods', text.split('|').flatMap((part) => {
         const [kind, names] = part.split(':').map((value) => value.trim());
         const list = names.split(/\s+/);
         if (kind === 'types') return list.map((name) => [`<code>${name}</code>`, members(name), false]);
-        for (const name of list) used[kind].add(name);
+        for (const name of list) {
+          if (!members(owners[kind]).some(({ key }) => key === name)) throw new Error(`The docs name ${name}, which isn't in ${owners[kind]}.`);
+          used[kind].add(name);
+        }
         return [[labels[kind], pick(kind, (key) => list.includes(key)), true]];
       }));
     },

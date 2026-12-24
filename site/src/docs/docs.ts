@@ -7,8 +7,6 @@ import './docs.css';
 import { color, escape } from './highlight.mjs';
 import { themeButton } from './theme.js';
 
-declare const HAS_GLASS: boolean;
-
 // Examples: what's in the bar, its options, and the controls that change them. The code shown is printed from the same
 // options the bar is mounted with. --------------------------------------------------------------------------------------
 
@@ -70,9 +68,9 @@ const examples: Record<string, Example> = {
   },
   look: {
     height: 230, behind: 'photo',
-    state: { ...(HAS_GLASS ? { style: 'regular' } : {}), transparency: -1, selected: '#2152a5', lens: 'glass' },
+    state: { style: 'regular', transparency: -1, selected: '#2152a5', lens: 'glass' },
     knobs: [
-      ...(HAS_GLASS ? [['style', 'Glass', [['clear', 'Clear'], ['regular', 'Regular'], ['tinted', 'Tinted']]] satisfies Knob] : []),
+      ['style', 'Glass', [['clear', 'Clear'], ['regular', 'Regular'], ['tinted', 'Tinted']]],
       ['transparency', 'Transparency', { min: -1, max: 100, unit: '%' }],
       ['selected', 'Selected', 'color'],
       ['lens', 'Highlight', [['glass', 'Glass'], ['tinted', 'Tinted'], ['outline', 'Outline']]],
@@ -80,7 +78,7 @@ const examples: Record<string, Example> = {
     items: () => [tabs, [search]],
     options: ({ style, transparency, selected, lens }) => ({
       position: 'bottom',
-      glass: style === undefined ? undefined : unless(style, 'regular', { style }),
+      glass: unless(style!, 'regular', { style }),
       transparency: unless(transparency!, -1),
       colors: unless(selected!, '#2152a5', { selected }),
       lens: unless(lens!, 'glass', { style: lens }),

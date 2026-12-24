@@ -1,18 +1,19 @@
+// Builds everything on soheab.com/navbar-builder, the builder and the docs, from the navbar in this repository.
+// `npm run build:site` builds the navbar first and writes site/dist. To try it elsewhere: `OUT=some/dir node site/build.mjs`.
 import * as esbuild from 'esbuild';
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readApi } from './scripts/api-reference.mjs';
+import { readApi } from './api-reference.mjs';
 import { color, escape } from './src/docs/highlight.mjs';
 
-const packageRoot = path.dirname(path.dirname(fileURLToPath(import.meta.resolve('@soheab-com/liquid-glass-navbar'))));
+const packageRoot = path.resolve(import.meta.dirname, '..');
 const navbar = JSON.parse(await readFile(path.join(packageRoot, 'package.json'), 'utf8'));
-const release = JSON.parse(await readFile('src/docs/release.json', 'utf8'));
-if (release.version !== navbar.version) throw new Error('Docs release metadata must match the installed navbar version.');
 const api = await readApi(packageRoot);
 
 // `OUT=some/dir node build.mjs` builds a preview there and leaves the live dist/ alone.
-const preview = process.env.OUT;
+const preview = process.env.OUT && path.resolve(process.env.OUT);
+process.chdir(import.meta.dirname);
+
 const out = preview ?? 'dist.next';
 const assets = path.join(out, 'assets');
 await rm(out, { recursive: true, force: true });
@@ -27,9 +28,8 @@ const pages = [
 ];
 
 const result = await esbuild.build({
+  absWorkingDir: import.meta.dirname,
   entryPoints: [...new Set(pages.map((page) => page.entry))],
-  // Examples of features the installed version doesn't have yet stay out.
-  define: { HAS_GLASS: String(api.has('NavbarGlassOptions')) },
   bundle: true,
   splitting: true,
   minify: true,
@@ -51,7 +51,26 @@ function importsOf(file, found = new Set()) {
   }
   return found;
 }
-const changelog = await readFile('src/docs/changelog.html', 'utf8');
+/** The released versions in CHANGELOG.md. It only uses headings, lists, paragraphs, code, bold and links. */
+function changelogHtml(markdown) {
+  const inline = (text) => escape(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+  const releases = markdown.split(/^## /m).slice(1).filter((part) => /^\[\d/.test(part)).map((part, index) => {
+    const [, version, date] = part.match(/^\[([\d.]+)\] - (\S+)/);
+    const body = part.slice(part.indexOf('\n')).trim().split(/\n\s*\n/).map((block) => {
+      if (block.startsWith('### ')) return `<h3>${inline(block.slice(4))}</h3>`;
+      if (block.startsWith('- ')) return `<ul>${block.split(/\n(?=- )/).map((item) => `<li>${inline(item.slice(2).replace(/\n\s*/g, ' '))}</li>`).join('')}</ul>`;
+      return `<p>${inline(block)}</p>`;
+    }).join('');
+    const day = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
+    return `<details id="release-v${version}"${index ? '' : ' open'}><summary><strong>v${version}</strong> <time datetime="${date}">${day}</time></summary><div class="dd-release-notes">${body}</div></details>`;
+  });
+  return `<section id="changelog"><h1>Changelog</h1><div class="dd-changelog">${releases.join('')}</div></section>`;
+}
+const changelog = changelogHtml(await readFile(path.join(packageRoot, 'CHANGELOG.md'), 'utf8'));
 const variables = await api.variables();
 const exported = await api.exports();
 const unescape = (html) => html.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&');
@@ -82,7 +101,7 @@ for (const page of pages) {
     .replace('{{APP_CSS}}', path.relative(from, info.cssBundle))
     .replace('{{PRELOAD}}', preload)
     // As a function: release notes may contain `$&` and the like, which a replacement string would expand.
-    .replace('{{CHANGELOG}}', () => changelog.trimEnd())
+    .replace('{{CHANGELOG}}', () => changelog)
     .replaceAll('{{NAVBAR_VERSION}}', navbar.version);
   await writeFile(target, html);
 }

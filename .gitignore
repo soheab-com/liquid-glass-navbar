@@ -15,3 +15,6 @@ tests/reflection.js
 perf-results/
 tests/react.js
 tests/vue.js
+site/dist/
+site/dist.next/
+site/dist.old/
