@@ -2,420 +2,242 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Documentation for Liquid Glass Navbar: a glass tab bar for the web with swipes, rows, More, popovers, badges and more, with live examples.">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="How to use Liquid Glass Navbar, an iOS-style glass tab bar for the web. Every example is live.">
 <title>Liquid Glass Navbar docs</title>
 <link rel="describedby" href="llms.txt">
-<script src="./theme-bootstrap.js"></script>
+<script src="theme-bootstrap.js"></script>
 <link rel="stylesheet" href="{{APP_CSS}}">
 {{PRELOAD}}<script type="module" src="{{APP_JS}}"></script>
 </head>
 <body>
-<header class="dd-top">
-  <a class="dd-brand" href="./">Liquid Glass Navbar <span class="dd-brand-docs">Docs</span></a>
-  <nav class="dd-links" aria-label="Project">
-    <a href="settings/" class="dd-wide">Bar settings</a>
-    <a href="../">Builder</a>
-    <a href="https://github.com/soheab-com/liquid-glass-navbar" class="dd-wide">GitHub</a>
-    <a href="#changelog" class="dd-wide">Changelog</a>
-    <button type="button" class="dd-theme" id="theme"></button>
-  </nav>
+<a class="skip" href="#start">Skip to the docs</a>
+<header class="top">
+  <a class="home" href="#start">Liquid Glass Navbar</a>
+  <nav aria-label="Site"><a href="../">Builder</a><a href="https://github.com/soheab-com/liquid-glass-navbar">GitHub</a><button type="button" id="theme"></button></nav>
 </header>
-<div class="dd-layout">
-  <aside class="dd-toc" aria-label="On this page">
-    <details open>
-      <summary>Contents</summary>
-      <div class="dd-toc-panel">
-      <ol>
-        <li><a href="#introduction">Introduction</a></li>
-        <li><a href="#install">Install</a></li>
-        <li><a href="#quick-start">Quick start</a></li>
-        <li class="dd-toc-group">Basics</li>
-        <li><a href="#structure">Tabs, actions and sections</a></li>
-        <li><a href="#links">Links as tabs</a></li>
-        <li><a href="#position">Position</a></li>
-        <li><a href="#icons-labels">Icons and labels</a></li>
-        <li><a href="#equal-width">Equal width</a></li>
-        <li><a href="#look">Colors and glass</a></li>
-        <li class="dd-toc-group">Interaction</li>
-        <li><a href="#swiping">Swiping</a></li>
-        <li><a href="#reordering">Reordering</a></li>
-        <li><a href="#magnify">Magnify</a></li>
-        <li><a href="#animations">Animations</a></li>
-        <li class="dd-toc-group">Layout</li>
-        <li><a href="#rows">Rows</a></li>
-        <li><a href="#more">More</a></li>
-        <li class="dd-toc-group">Features</li>
-        <li><a href="#popovers">Popovers</a></li>
-        <li><a href="#badges">Badges</a></li>
-        <li><a href="#scroll-compact">Scroll compact</a></li>
-        <li><a href="#context-actions">Context actions</a></li>
-        <li><a href="#contrast">Adaptive contrast</a></li>
-        <li><a href="#refraction">Bending the backdrop</a></li>
-        <li><a href="#persistence">Saving the tab</a></li>
-        <li class="dd-toc-group">Reference</li>
-        <li><a href="#options">Options</a></li>
-        <li><a href="#methods">Methods</a></li>
-        <li><a href="#types">Types</a></li>
-        <li><a href="#attributes">HTML attributes</a></li>
-        <li><a href="#css">CSS variables</a></li>
-        <li><a href="#accessibility">Accessibility and motion</a></li>
-        <li><a href="#browsers">Browser support</a></li>
-        <li><a href="#complete-api">Complete package reference</a></li>
-        <li><a href="#changelog">Changelog</a></li>
-      </ol>
-      </div>
-    </details>
-  </aside>
-  <main class="dd-main">
-    <section id="introduction">
-      <h1>Liquid Glass Navbar</h1>
-      <p class="dd-release"><a href="#release-v{{NAVBAR_VERSION}}">v{{NAVBAR_VERSION}}</a>
-        <span class="dd-release-badge" data-release-published="{{NAVBAR_PUBLISHED}}" hidden>New</span>
-      </p>
-      <p class="dd-lede">A glass tab bar for the web, in the style of iOS. You write the buttons; it adds the glass, the sliding highlight and the swipe gesture. It's plain TypeScript and CSS, so it works with any framework or none.</p>
-      <div data-demo="hero"></div>
-      <p>Every example on this page is the real component. Tap the tabs, drag across them, move your pointer over them, and change the controls; the code below each example updates to match. Hover over an item or drag across the topic bar to preview its section. In <a href="settings/#motion">Bar settings</a>, you can set hover behavior for both bars. To design a bar visually and copy the result, use the <a href="../">builder</a>.</p>
-    </section>
+<div class="layout">
+<nav class="contents" aria-label="On this page"><details><summary>On this page</summary><ol></ol></details></nav>
+<main>
 
-    <section id="install">
-      <h2>Install</h2>
-      <p>The package is installed from GitHub, not npm. Pin a tag:</p>
-      <pre data-lang="ts"><code>npm install 'git+https://github.com/soheab-com/liquid-glass-navbar.git#v{{NAVBAR_VERSION}}'</code></pre>
-      <p>It ships TypeScript and CSS, so use a bundler such as Vite, esbuild or webpack.</p>
-    </section>
+<section id="start" class="intro">
+  <h1>Docs</h1>
+  <p class="lead">A glass tab bar in the style of iOS. You write the buttons, it adds the glass, the sliding highlight and the swipes. Every bar on this page is real, so learn it by playing with it.</p>
+  <figure class="live" data-live="play"></figure>
+  <p>Rather click one together? The <a href="../">builder</a> gives you the code.</p>
+</section>
 
-    <section id="quick-start">
-      <h2>Quick start</h2>
-      <p>Write a normal <code>&lt;nav&gt;</code> with buttons. Mark each icon with <code>data-navbar-icon</code> and each label with <code>data-navbar-label</code>, and mark the starting tab with <code>aria-current="page"</code>. Then mount the bar.</p>
-      <div data-demo="quickstart"></div>
-      <p><code>mountLiquidGlassNavbar</code> returns an object for changing the bar later. Call <code>destroy()</code> on it before removing the <code>&lt;nav&gt;</code>; that removes everything the navbar added.</p>
-    </section>
+<section id="install">
+  <h2>Install</h2>
+  <p>It isn’t on npm, so install a version straight from GitHub. This is the latest, <a href="changelog/">v{{NAVBAR_VERSION}}</a>.</p>
+  <pre data-lang="sh">npm install 'git+https://github.com/soheab-com/liquid-glass-navbar.git#v{{NAVBAR_VERSION}}'</pre>
+</section>
 
-    <section id="structure">
-      <h2>Tabs, actions and sections</h2>
-      <p>A <strong>tab</strong> is somewhere you go: picking it moves the highlight and calls <code>onSelect</code>. An <strong>action</strong> does something, like opening search: mark it with <code>data-navbar-action</code> and it calls <code>onAction</code> instead, without becoming the current tab.</p>
-      <p>Wrap groups of items in <code>data-navbar-section</code> elements to give each group its own glass pill. Items without a visible label need an <code>aria-label</code>.</p>
-      <div data-demo="structure"></div>
-    </section>
+<section id="quick-start">
+  <h2>Quick start</h2>
+  <p>Write a <code>&lt;nav&gt;</code> with a button for each tab. Mark the icon, the label and the tab you start on.</p>
+  <pre data-lang="html">
+&lt;nav id="tabs" aria-label="Main"&gt;
+  &lt;button type="button" data-page="home" aria-current="page"&gt;
+    &lt;svg data-navbar-icon viewBox="0 0 24 24"&gt;…&lt;/svg&gt;
+    &lt;span data-navbar-label&gt;Home&lt;/span&gt;
+  &lt;/button&gt;
+  &lt;button type="button" data-page="map"&gt;
+    &lt;svg data-navbar-icon viewBox="0 0 24 24"&gt;…&lt;/svg&gt;
+    &lt;span data-navbar-label&gt;Map&lt;/span&gt;
+  &lt;/button&gt;
+&lt;/nav&gt;
+  </pre>
+  <p>Then turn it into a bar. Showing the right page is up to you.</p>
+  <pre data-lang="ts">
+import { mountLiquidGlassNavbar } from '@soheab-com/liquid-glass-navbar';
+import '@soheab-com/liquid-glass-navbar/navbar.css';
 
-    <section id="links">
-      <h2>Links as tabs</h2>
-      <p>Use <code>&lt;a href&gt;</code> elements instead of buttons when every tab is its own page. Tapping a link, or ending a swipe on it, follows it like a normal click. Callbacks receive the link: <code>NavbarItem</code> is a button or a link.</p>
-      <pre data-lang="html"><code>&lt;nav aria-label="Main"&gt;
-  &lt;a href="/" aria-current="page"&gt;&lt;svg data-navbar-icon …&gt;&lt;/svg&gt;&lt;span data-navbar-label&gt;Home&lt;/span&gt;&lt;/a&gt;
-  &lt;a href="/schedule"&gt;&lt;svg data-navbar-icon …&gt;&lt;/svg&gt;&lt;span data-navbar-label&gt;Schedule&lt;/span&gt;&lt;/a&gt;
-&lt;/nav&gt;</code></pre>
-      <p>With a client-side router, pass <code>autoSelect: false</code> so the navbar doesn't move <code>aria-current</code> itself. Set it from your router, then call <code>sync()</code>.</p>
-    </section>
+const navbar = mountLiquidGlassNavbar(document.querySelector('#tabs')!, {
+  position: 'bottom',
+  onSelect: (tab) =&gt; showPage(tab.dataset.page),
+});
+  </pre>
+  <p>Call <code>navbar.destroy()</code> before you remove the <code>&lt;nav&gt;</code>. It leaves your markup as it was.</p>
+  {{api options: onSelect autoSelect enabled | methods: sync destroy}}
+</section>
 
-    <section id="position">
-      <h2>Position</h2>
-      <p><code>position</code> pins the bar to an edge of the screen, respecting safe areas. Leave it out to place the bar with your own layout. Change it later with <code>setPosition()</code>.</p>
-      <div data-demo="position"></div>
-    </section>
+<section id="sections">
+  <h2>Tabs, actions and sections</h2>
+  <p>A <strong>tab</strong> is somewhere you go. An <strong>action</strong> does something, like opening search, and never becomes the current tab. A <strong>section</strong> gives a group its own pill.</p>
+  <figure class="live" data-live="sections"></figure>
+  <p>An item without a visible label needs an <code>aria-label</code>.</p>
+  {{api options: onAction labels equalWidth equalWidthOverflow | methods: setLabels setEqualWidth setItemVisibility setItemHidden update}}
+</section>
 
-    <section id="icons-labels">
-      <h2>Icons and labels</h2>
-      <p><code>labels: false</code> shows icons only. To hide the icon or label of one item, add <code>data-navbar-hide-icon</code> or <code>data-navbar-hide-label</code>, or call <code>setItemVisibility()</code>. Hiding both hides the item.</p>
-      <div data-demo="visibility"></div>
-    </section>
+<section id="links">
+  <h2>Links and routers</h2>
+  <p>If every tab is its own page, use links instead of buttons. Tapping one, or ending a swipe on it, follows it like any link.</p>
+  <pre data-lang="html">&lt;a href="/map"&gt;&lt;span data-navbar-label&gt;Map&lt;/span&gt;&lt;/a&gt;</pre>
+  <p>With a client-side router, let the router decide which tab is current:</p>
+  <pre data-lang="ts">
+const navbar = mountLiquidGlassNavbar(nav, { autoSelect: false });
 
-    <section id="equal-width">
-      <h2>Equal width</h2>
-      <p><code>equalWidth: true</code> makes every tab as wide as the widest one, so the highlight is the same size everywhere. <code>equalWidthOverflow</code> decides what happens when that doesn't fit: return to natural widths, cut labels off with an ellipsis, or let the bar grow. Drag the width slider to see it.</p>
-      <div data-demo="equal"></div>
-    </section>
+router.afterEach((to) =&gt; {
+  navbar.select(nav.querySelector(`a[href="${to.path}"]`)!);
+});
+  </pre>
+  {{api options: viewTransitionName warnOnMultipleCurrent hoverNavigation | methods: select | types: NavbarHoverOptions}}
+  <p id="hover-navigation"><code>hoverNavigation</code> is for links to parts of the same page: hovering or swiping over them scrolls there, and leaving brings you back.</p>
+</section>
 
-    <section id="look">
-      <h2>Colors and glass</h2>
-      <p><code>colors</code> sets the selected and unselected colors, and optionally separate icon and label colors. <code>background</code> takes any CSS background to tint the glass. <code>transparency</code> runs from 0 (solid) to 100 (clear glass with only the rim, shadow and refraction).</p>
-      <p>Set <code>lens</code> at mount or use <code>setLens()</code> to change its glass, tinted, or outline style. Set a separate accent, background, radius, drag blur, <code>pressScale</code>, or <code>dragScale</code>. Call <code>refreshColors()</code> if the theme changes while the lens is moving.</p>
-      <div data-demo="look"></div>
-      <p>In Chromium the rim refracts the live page behind it. Safari and Firefox use live blur and tint. The same settings are available as CSS variables; see <a href="#css">CSS variables</a>.</p>
-    </section>
+<section id="look">
+  <h2>Colours and glass</h2>
+  <p>By default the bar follows your page: dark glass where the page has a dark <code>color-scheme</code>, light glass elsewhere. Change what you like and take the code with you.</p>
+  <figure class="live" data-live="look"></figure>
+  <p>Chrome and other Chromium browsers bend the page behind the glass. Safari and Firefox can’t, so there it’s frosted, or it bends a copy of the elements you mark with <code>data-navbar-refract</code>.</p>
+  {{api options: colors background transparency lens glass quality position refractionSources | methods: setColors setBackground setTransparency setLens setGlass setPosition refreshColors refreshRefraction | types: NavbarColors NavbarLensOptions NavbarGlassOptions}}
+</section>
 
-    <section id="swiping">
-      <h2>Swiping</h2>
-      <p>Press a tab and slide. The highlight follows your finger and swells into a clear bubble, and only the part of a tab under it takes the selected color, so halfway between two tabs you see half of each. Lift to pick the item under it. Past the first or last item it stretches like a rubber band, and when you let go it keeps the speed of your finger as it settles.</p>
-      <p>Swipes cross sections and include actions. Add <code>data-navbar-no-swipe</code> to an item or section to keep it out; tapping and the keyboard still work there.</p>
-      <h3 id="hover-navigation">Jump on hover</h3>
-      <p>Set <code>hoverNavigation: true</code> to preview same-page links on mouse hover or while swiping. Hover leaves the URL and current tab alone. The scroll position returns when the preview ends, unless you set <code>keep: true</code>. Click or release a swipe on a link to follow it.</p>
-      <pre data-lang="ts"><code>mountLiquidGlassNavbar(nav, {
-  hoverNavigation: { delay: 2000, keep: true, group: 'topics' },
-});</code></pre>
-      <p><code>delay</code> is in milliseconds and defaults to zero. Use the same <code>group</code> on related bars for cross-bar swipes. Set <code>swipe: false</code> for pointer hover only, or mark an item or section with <code>data-navbar-no-hover</code>. Button tabs can provide <code>onPreview(item)</code> and <code>onPreviewEnd()</code> to control their own destinations.</p>
-      <div data-demo="swipe"></div>
-      <h3 id="item-swipe">Swipe on an item</h3>
-      <p>An item can answer a swipe of its own. Mark it with <code>data-navbar-item-swipe</code> and handle <code>onItemSwipe(item, direction)</code>. With no value, a swipe that starts on the item and goes across the bar reports <code>'up'</code> or <code>'down'</code> in a top or bottom bar, and <code>'left'</code> or <code>'right'</code> in a side bar, while sliding along the bar still drags the lens, so both gestures work from the same item. To choose directions, list them: <code>data-navbar-item-swipe="up"</code>, or <code>"left right"</code> for sideways swipes in a bottom bar. A direction along the bar replaces lens dragging from that item. The navbar only reports the direction; your app decides what it does.</p>
-      <p>A swipe counts once it travels 30 pixels and at least one and a half times as far in its direction as sideways, however slowly. A shorter, diagonal or cancelled movement reports nothing. Change these with <code>itemSwipe: { distance, ratio, duration, delay }</code>: <code>duration</code> (default 0, no limit) accepts only swipes quicker than that many milliseconds, and <code>delay</code> (default 0) is how long the finger must rest on the item before it moves. The click that follows a swipe is swallowed, so the item fires once. Taps, Enter, Space and releasing the lens on the item work as on any other item.</p>
-      <p>The page can't scroll from a touch that starts on a marked item, since that finger is the swipe. Everywhere else on the bar, scrolling works as usual.</p>
-      <p>In the example, the last item jumps through the feed. Swipe up on it for the top and down for the bottom. A tap, or dragging the lens onto it and letting go, does what it shows, without changing the selected tab.</p>
-      <pre data-lang="html"><code>&lt;button type="button" data-navbar-action data-navbar-item-swipe aria-label="Go to the bottom"&gt;
-  &lt;svg data-navbar-icon …&gt;&lt;/svg&gt;
-  &lt;span data-navbar-label&gt;Bottom&lt;/span&gt;
-&lt;/button&gt;</code></pre>
-      <div data-demo="itemSwipe"></div>
-      <h3 id="item-swipe-actions">Actions around an item</h3>
-      <p>The same callbacks can drive actions placed around an item. New has a round button above it and one below. Swipe up on New to take a photo, or down to write a note. By default the buttons are hidden: while you swipe, <code>onItemSwipeProgress</code> grows the button on that side with your finger, it reaches full size once letting go would count, and on release it fires and shrinks away. Choose <em>Always shown</em> to keep them in place instead. Tapping New, or pressing Enter on it, shows both so they can be tapped or reached with the keyboard. The example keeps the buttons in place with <code>onResize</code> and moves them with the package's <code>createSpring</code>.</p>
-      <h3 id="item-swipe-progress">Showing a swipe in progress</h3>
-      <p><code>onItemSwipeProgress(item, progress)</code> is called as a swipe on a marked item moves. <code>progress</code> has the <code>direction</code>, the <code>distance</code> travelled across the bar, <code>progress</code> from 0 to 1 toward the distance a swipe needs, and <code>ready</code>, which is true when letting go now would call <code>onItemSwipe</code>. It is called with <code>null</code> when the finger lifts or the swipe is cancelled. For a built-in guide, set <code>itemSwipe: { indicator: true }</code>: an arrow points from the item in the swipe's direction, grows with it, and turns solid once the swipe would count. It uses the bar's accent color, <code>--lg-nav-icon-accent</code> or <code>--lg-nav-accent</code>.</p>
-      <div data-demo="itemActions"></div>
-    </section>
+<section id="swiping">
+  <h2>Swiping</h2>
+  <p>Press a tab and slide. The highlight follows your finger, stretches past the ends and keeps its speed when you let go. Lift on the tab you want.</p>
+  <figure class="live" data-live="swiping"></figure>
+  <p>Keep an item or section out of it with <code>data-navbar-no-swipe</code>. Tapping a tab twice scrolls to the top, like on an iPhone.</p>
+  {{api options: magnify animations doubleTap onItemDoubleTap | methods: setMagnify setAnimations | types: NavbarMagnifyOptions NavbarAnimations NavbarDoubleTapOptions}}
+</section>
 
-    <section id="reordering">
-      <h2>Reordering</h2>
-      <p>With <code>reorderable: true</code>, a focused tab moves with Alt and the arrow keys. Call <code>setReorderMode(true)</code>, for example from an Edit button, to let people drag tabs too. Tabs move within their own section, and <code>onReorder</code> receives the new order.</p>
-      <div data-demo="reorder"></div>
-    </section>
+<section id="item-swipe">
+  <h2>Swiping on one item</h2>
+  <p>An item can have a swipe of its own. This last one jumps through the page: swipe up on it for the top, down for the bottom, or just tap it.</p>
+  <figure class="live" data-live="itemSwipe"></figure>
+  <p>Without a value the item reports swipes across the bar. Name directions to choose them, like <code>data-navbar-item-swipe="up"</code>. What a swipe does is up to you.</p>
+  {{api options: onItemSwipe onItemSwipeProgress itemSwipe | types: NavbarItemSwipeOptions NavbarItemSwipeProgress}}
+</section>
 
-    <section id="magnify">
-      <h2>Magnify</h2>
-      <p><code>magnify</code> adds a Dock-style effect: icons near the mouse pointer or a sliding finger grow and rise away from the bar's edge, and settle again as it moves on. Each icon follows its own spring, so moving back and forth stays smooth. Only the icons move; the tabs, the highlight and the tap areas stay where they are.</p>
-      <div data-demo="magnify"></div>
-    </section>
+<section id="reordering">
+  <h2>Reordering</h2>
+  <p>With <code>reorderable</code>, a focused tab moves with <kbd>Alt</kbd> and the arrow keys. Turn on reorder mode, for example from an Edit button, to drag them too.</p>
+  <figure class="live" data-live="reordering"></figure>
+  {{api options: reorderable onReorder reorderAnnouncement | methods: setReorderMode reorder}}
+</section>
 
-    <section id="animations">
-      <h2>Animations</h2>
-      <p>The bar always moves with springs: the highlight, swipes and compacting. <code>animations</code> adds more motion on top, off unless you turn it on. Pass <code>true</code> for all of it, or choose:</p>
-      <ul>
-        <li><code>reflow</code>: items glide to their new place when they move between the bar and More, change rows, or the bar changes size.</li>
-        <li><code>popovers</code>: More and anchored popovers, which always open on a spring, get a little overshoot.</li>
-        <li><code>tap</code>: a pressed tab squishes a little, and a newly selected icon bounces.</li>
-        <li><code>badges</code>: badges pop in, pulse when they change, and shrink away.</li>
-      </ul>
-      <p>Every animation can be interrupted and turns around from where it is. None of it runs with Reduce Motion. The springs are exported as <code>createSpring()</code>, so your own motion can match. Drag the width slider and use the badge buttons.</p>
-      <div data-demo="animations"></div>
-    </section>
+<section id="fit">
+  <h2>When it doesn’t fit</h2>
+  <p>Give the bar more rows, move what’s left behind More, or both. Drag the width to see what happens.</p>
+  <figure class="live" data-live="fit"></figure>
+  <p>Swipe onto More and it opens under your finger. Keep an item in the bar with <code>data-navbar-overflow="never"</code>, or choose its row with <code>data-navbar-row="2"</code>.</p>
+  {{api options: layout overflow maxRows onOverflowChange collapsible onCollapse onCollapseEnd onResize | methods: setLayout setOverflow openOverflow closeOverflow overflowItems setCollapsed collapsed | types: NavbarOverflowOptions NavbarCollapseOptions}}
+</section>
 
-    <section id="rows">
-      <h2>Rows</h2>
-      <p>Add <code>data-navbar-equal</code> for equal widths within a section, or <code>data-navbar-max-visible="3"</code> to give it its own More limit. Use <code>setCollapsed()</code> to change the row state, <code>collapsed</code> to read it, and <code>onResize({ width, height })</code> to reserve page space as the bar animates.</p>
-      <p>Use <code>setItemHidden(item, hidden)</code> to hide or restore a complete item. <code>update(replacementNav)</code> reconciles the next items and sections in place. Stable <code>data-navbar-key</code> values preserve item identity across updates.</p>
-      <p><code>layout: 'wrap'</code> wraps the items into rows inside one glass surface. <code>layout: 'rows'</code> gives each row its own centered pill. The bar measures the real icons, labels, padding and gaps, so every item fits, and it reflows when the space changes. Drag the width slider.</p>
-      <p>Put an item or section on a specific row with <code>data-navbar-row="1"</code>, <code>"2"</code> and so on. In a bar with sections, each row holds whole sections. Multi-row layouts apply to bars at the top or bottom, or bars you place yourself.</p>
-      <p>Use <code>collapsible: true</code> to put a chevron in the last row. Tap it to open or close the upper rows, or swipe the lens over it to preview the change. Configure which rows collapse and save the choice with <code>onCollapse</code>. The <a href="https://github.com/soheab-com/liquid-glass-navbar/blob/v{{NAVBAR_VERSION}}/README.md#multi-row-navigation">multi-row integration guide</a> also covers responsive More limits, item updates, and lens appearance.</p>
-      <div data-demo="rows"></div>
-    </section>
+<section id="popovers">
+  <h2>Badges and popovers</h2>
+  <p>A badge is a count, a dot or a status. A popover opens from an item, points at it, and closes on <kbd>Esc</kbd> or a tap outside. Tap Create.</p>
+  <figure class="live" data-live="popovers"></figure>
+  <p>For a button outside the bar, use <code>createAnchoredPopover(button, content)</code>.</p>
+  {{api methods: setBadge createPopover | types: NavbarBadge AnchoredPopoverOptions AnchoredPopover}}
+</section>
 
-    <section id="more">
-      <h2>More</h2>
-      <p><code>overflow</code> moves the items that don't fit into a More button. The <code>'menu'</code> style lists them in an anchored menu. The <code>'expand'</code> style opens a row of glass icons, in one shared pill or each in its own glass. Limit the bar with <code>maxRows</code> (for multi-row layouts) or <code>maxVisible</code>. <code>trigger: 'dots'</code> shows the More button as a vertical ⋮ icon without a label. More stays open while the page scrolls, and a tap outside closes it; set <code>closeOnScroll: true</code> to close it as soon as the page scrolls.</p>
-      <p>The current tab stays selected when it moves behind More, and More shows that it holds the current tab. Slide onto More during a swipe and it opens, so the same finger can carry on into it. More closes on Escape, a tap outside, another tab, or a selection. Keep an item in the bar with <code>data-navbar-overflow="never"</code>.</p>
-      <p>Set <code>moreLabel: false</code> for icon-only More with the current icon. Pass a breakpoint map such as <code>{ 0: 4, 900: 10 }</code>, or a function of viewport width, as <code>maxVisible</code> for a responsive limit.</p>
-      <div data-demo="more"></div>
-    </section>
+<section id="scrolling">
+  <h2>While scrolling</h2>
+  <p>The bar can drop its labels on the way down and bring them back on the way up. It can also keep itself readable, if you mark dark or busy content with <code>data-navbar-backdrop="dark busy"</code>.</p>
+  <figure class="live" data-live="scrolling"></figure>
+  {{api options: scrollCompact compact onCompactChange contrast | methods: setScrollCompact setCompact compact setContrast setBackdrop | types: ScrollCompactOptions ContrastOptions BackdropSignal}}
+</section>
 
-    <section id="popovers">
-      <h2>Popovers</h2>
-      <p><code>createPopover(item, content, options)</code> anchors a popover to an item in the bar, such as a Create action. Tapping or swiping to the item toggles it. A small pointer stays aligned with the item when the popover shifts away from an edge or flips to the other side.</p>
-      <p>For a trigger outside the bar, use the exported <code>createAnchoredPopover(trigger, content, options)</code>. Both close on Escape, a tap outside, or a choice inside, and return focus to the trigger when it was inside. A finger that starts scrolling the page leaves them open; pass <code>closeOnScroll: true</code> to close on scroll instead.</p>
-      <div data-demo="popover"></div>
-    </section>
+<section id="context-actions">
+  <h2>Temporary actions</h2>
+  <p>Swap in other buttons for a while, for example while files are selected. The bar comes back exactly as it was.</p>
+  <figure class="live" data-live="actions"></figure>
+  {{api methods: showContextActions hideContextActions contextActive | types: ContextActionsOptions NavbarContextLook}}
+</section>
 
-    <section id="badges">
-      <h2>Badges</h2>
-      <p><code>setBadge(item, badge)</code> shows a count, a dot or a status on an item; pass <code>null</code> to remove it. The label is announced with the item. When an item with a badge is behind More, More shows a dot.</p>
-      <div data-demo="badges"></div>
-    </section>
+<section id="saving">
+  <h2>Remembering the tab</h2>
+  <p>The bar stores nothing. Save the tab when it’s picked, and <code>select()</code> it again after a reload. That works for tabs behind More too, and doesn’t call <code>onSelect</code>.</p>
+  <pre data-lang="ts">
+const tabs = [...nav.querySelectorAll('button')];
+const navbar = mountLiquidGlassNavbar(nav, {
+  onSelect: (tab) =&gt; localStorage.setItem('tab', tab.dataset.page!),
+});
 
-    <section id="scroll-compact">
-      <h2>Scroll compact</h2>
-      <p><code>scrollCompact</code> hides the labels while the page scrolls down and brings them back when it scrolls up or reaches the top. Small reversals under the threshold and rubber-band overscroll are ignored. Compacting only hides the labels: items behind More stay there, so the bar never reshuffles while you scroll. Pass the element that scrolls as <code>source</code>; the default is the window. Scroll the example.</p>
-      <div data-demo="compact"></div>
-    </section>
+const saved = tabs.find((tab) =&gt; tab.dataset.page === localStorage.getItem('tab'));
+if (saved) navbar.select(saved);
+  </pre>
+</section>
 
-    <section id="context-actions">
-      <h2>Context actions</h2>
-      <p><code>showContextActions(nodes, options)</code> shows your own actions in the bar, for example while files are selected. Pass buttons, or <code>data-navbar-section</code> groups for separate pills. <code>hideContextActions()</code> removes them and brings back the tab that was selected before.</p>
-      <ul>
-        <li><code>placement</code>: <code>'replace'</code> (the default) swaps out the whole navigation; <code>'start'</code> and <code>'end'</code> put the actions beside it; a section or item of the bar replaces just that part.</li>
-        <li><code>back</code>: adds a Back item that returns to the previous items. <code>{ label, icon }</code> changes it, and <code>onBack</code> runs when it's used.</li>
-        <li><code>className</code> and <code>look</code>: give the actions' pills styles of their own, with <code>colors</code>, <code>background</code> and <code>transparency</code>.</li>
-      </ul>
-      <div data-demo="context"></div>
-    </section>
+<section id="frameworks">
+  <h2>React and Vue</h2>
+  <p>Render the <code>&lt;nav&gt;</code> yourself. The hook mounts the bar on it and cleans up after it.</p>
+  <pre data-lang="ts">
+import { useLiquidGlassNavbar } from '@soheab-com/liquid-glass-navbar/react';
 
-    <section id="contrast">
-      <h2>Adaptive contrast</h2>
-      <p>Mark content with <code>data-navbar-backdrop</code>, listing <code>dark</code>, <code>light</code> and/or <code>busy</code>, and turn on <code>contrast</code>. Over dark content the icons and labels switch to a readable color, even with clear glass. With <code>adaptiveTint</code>, busy content such as photos adds tint and quiet content clears it again. You can also report what's behind the bar yourself with <code>setBackdrop({ tone, busy })</code>. Scroll the example.</p>
-      <div data-demo="contrast"></div>
-    </section>
+const ref = useRef&lt;HTMLElement&gt;(null);
+const navbar = useLiquidGlassNavbar(ref, {
+  position: 'bottom',
+  onSelect: (tab) =&gt; onOpen(tab.dataset.page!),
+});
+  </pre>
+  <p>In Vue it’s the same function from <code>/vue</code>, with a template ref and a function that returns the options.</p>
+  <p>Callbacks always see your latest state. Other options are read once, so change those with the methods of <code>navbar</code>. Let the bar decide which tab is selected.</p>
+</section>
 
-    <section id="refraction">
-      <h2>Bending the backdrop</h2>
-      <p>The glass bends what's behind it along its rounded edge, like Liquid Glass on iOS: fully clear glass squeezes the backdrop into the bevel, tinted glass folds it over. Chromium bends the live page. Safari can't bend what's behind an element, so there the glass bends a copy of the elements you mark: <code>data-navbar-refract</code> for a fixed backdrop such as a wallpaper, <code>data-navbar-refract="scroll"</code> for content that scrolls under the bar, or pass your own elements with <code>refractionSources</code>. Content that scrolls is copied and moved from script, so on iOS it can trail a little during fast flicks. Call <code>refreshRefraction()</code> after copied content changes. While something is behind a piece of glass, its icons and labels get a soft halo so they stay readable, and over images its rim, highlight and shadow take the image's colour. Scroll the example.</p>
-      <div data-demo="refraction"></div>
-    </section>
+<section id="accessibility">
+  <h2>Keyboard and accessibility</h2>
+  <table>
+    <tbody>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Move between items, <kbd>↑</kbd> <kbd>↓</kbd> between rows</td></tr>
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>First and last item</td></tr>
+      <tr><td><kbd>Enter</kbd></td><td>Pick the item</td></tr>
+      <tr><td><kbd>Alt</kbd> and arrows</td><td>Move the item, with <code>reorderable</code></td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close More or a popover</td></tr>
+    </tbody>
+  </table>
+  <p>Items stay your own buttons and links, so screen readers know them. Reduce Motion, Reduce Transparency, Increase Contrast and Windows’ contrast themes are followed.</p>
+  {{api options: keyboardNavigation}}
+</section>
 
-    <section id="persistence">
-      <h2>Saving the tab</h2>
-      <p>The navbar stores nothing itself. Save the tab in <code>onSelect</code> and restore it with <code>select(item)</code>, which marks it as current without calling <code>onSelect</code>. It works for items behind More. Pick a tab, then press Reload.</p>
-      <div data-demo="persistence"></div>
-    </section>
+<section id="browsers">
+  <h2>Browsers</h2>
+  <p>Chrome and Edge from 111, Safari from 16.2 and Firefox from 121. They all get the same bar and gestures. Only the way the glass bends what’s behind it differs.</p>
+</section>
 
-    <section id="options">
-      <h2>Options</h2>
-      <p>Pass these to <code>mountLiquidGlassNavbar(nav, options)</code>. All are optional.</p>
-      <div class="dd-table"><table>
-        <thead><tr><th>Option</th><th>Type</th><th>What it does</th></tr></thead>
-        <tbody>
-          <tr><td><code>position</code></td><td><code>NavbarPosition</code></td><td>Pins the bar to an edge. Leave it out to place it yourself.</td></tr>
-          <tr><td><code>labels</code></td><td><code>boolean</code></td><td><code>false</code> shows icons only.</td></tr>
-          <tr><td><code>equalWidth</code></td><td><code>boolean</code></td><td>Every tab as wide as the widest.</td></tr>
-          <tr><td><code>equalWidthOverflow</code></td><td><code>EqualWidthOverflow</code></td><td>What equal widths do when they don't fit. Default <code>'natural'</code>.</td></tr>
-          <tr><td><code>colors</code></td><td><code>NavbarColors</code></td><td><code>selected</code>, <code>unselected</code>, <code>selectedIcon</code>, <code>selectedLabel</code>, <code>unselectedIcon</code>, <code>unselectedLabel</code>.</td></tr>
-          <tr><td><code>background</code></td><td><code>string</code></td><td>Any CSS background to tint the glass.</td></tr>
-          <tr><td><code>transparency</code></td><td><code>number</code></td><td>0 (solid) to 100 (clear).</td></tr>
-          <tr><td><code>refractionSources</code></td><td><code>string | () =&gt; Iterable&lt;Element&gt;</code></td><td>Safari only: the elements whose copy the glass bends. Defaults to <code>[data-navbar-refract]</code>, where scrolling content needs <code>="scroll"</code>; elements you pass yourself are always used. See <a href="#refraction">Bending the backdrop</a>.</td></tr>
-          <tr><td><code>reorderable</code></td><td><code>boolean</code></td><td>Allows reordering with the keyboard and, in reorder mode, by dragging.</td></tr>
-          <tr><td><code>autoSelect</code></td><td><code>boolean</code></td><td><code>false</code> leaves <code>aria-current</code> to you.</td></tr>
-          <tr><td><code>enabled</code></td><td><code>() =&gt; boolean</code></td><td>Return <code>false</code> to switch the glass off, for example in another theme.</td></tr>
-          <tr><td><code>layout</code></td><td><code>NavbarLayout</code></td><td>One row (default), rows in one pill, or a pill per row.</td></tr>
-          <tr><td><code>maxRows</code></td><td><code>number</code></td><td>With <code>overflow</code>, the most rows before items move into More.</td></tr>
-          <tr><td><code>overflow</code></td><td><code>boolean | NavbarOverflowStyle | NavbarOverflowOptions</code></td><td>Moves items that don't fit into More. Options: <code>style</code>, <code>trigger</code>, <code>surface</code>, <code>label</code>, <code>icon</code>, <code>maxVisible</code>, <code>boundary</code>, <code>closeOnScroll</code>.</td></tr>
-          <tr><td><code>compact</code></td><td><code>boolean</code></td><td>Start with icons only.</td></tr>
-          <tr><td><code>scrollCompact</code></td><td><code>boolean | ScrollCompactOptions</code></td><td>Compact while scrolling down.</td></tr>
-          <tr><td><code>contrast</code></td><td><code>boolean | ContrastOptions</code></td><td>Adapt the foreground and tint to the content behind the bar.</td></tr>
-          <tr><td><code>animations</code></td><td><code>boolean | NavbarAnimations</code></td><td>Opt-in motion: reflow glide, spring popovers, tap feedback and badge pop.</td></tr>
-          <tr><td><code>hoverNavigation</code></td><td><code>boolean | NavbarHoverOptions</code></td><td>Preview destinations on hover and swipe. Set a delay, keep the scroll position, or group related bars.</td></tr>
-          <tr><td><code>magnify</code></td><td><code>boolean | NavbarMagnifyOptions</code></td><td>Dock-style magnification. Defaults: 1.4, 10px, 110px.</td></tr>
-          <tr><td><code>onSelect(item)</code></td><td>callback</td><td>A tab was picked.</td></tr>
-          <tr><td><code>onAction(item)</code></td><td>callback</td><td>An action was picked.</td></tr>
-          <tr><td><code>itemSwipe</code></td><td><code>NavbarItemSwipeOptions</code></td><td>When an item swipe counts: <code>distance</code> (30px), <code>ratio</code> (1.5), <code>duration</code> (no limit) and <code>delay</code> (0ms). <code>indicator: true</code> draws an arrow while swiping.</td></tr>
-          <tr><td><code>onItemSwipeProgress(item, progress)</code></td><td>callback</td><td>A swipe on a marked item moved: <code>{ direction, distance, progress, ready }</code>, then <code>null</code> when it ends. See <a href="#item-swipe-progress">Showing a swipe in progress</a>.</td></tr>
-          <tr><td><code>onItemSwipe(item, direction)</code></td><td>callback</td><td>A swipe started on an item marked <code>data-navbar-item-swipe</code>. See <a href="#item-swipe">Swipe on an item</a>.</td></tr>
-          <tr><td><code>onReorder(order, section)</code></td><td>callback</td><td>Tabs were reordered.</td></tr>
-          <tr><td><code>onOverflowChange(items)</code></td><td>callback</td><td>Items moved between the bar and More.</td></tr>
-          <tr><td><code>onCompactChange(compact)</code></td><td>callback</td><td>The bar compacted or expanded.</td></tr>
-        </tbody>
-      </table></div>
-    </section>
+<section id="reference">
+  <h2>Reference</h2>
+  <p id="options">Options go into <code>mountLiquidGlassNavbar(nav, options)</code>, and all of them are optional. <span id="methods">Methods are on the object it returns.</span> You’ll find most of them with the feature they belong to, above.</p>
+  <details class="api" id="attributes"><summary>HTML attributes<span>{{ATTRIBUTE_COUNT}}</span></summary><dl>
+    {{attribute data-navbar-icon, data-navbar-label :: The item’s icon and label.}}
+    {{attribute aria-current="page" :: The current tab.}}
+    {{attribute data-navbar-section :: A group with its own pill.}}
+    {{attribute data-navbar-action :: An action instead of a tab.}}
+    {{attribute data-navbar-key :: On an item or section: keeps it the same one through update().}}
+    {{attribute data-navbar-hide-icon, data-navbar-hide-label :: Hides one of them. Hiding both hides the item.}}
+    {{attribute data-navbar-hidden="false" :: In markup for update(): shows an item again that setItemHidden() hid.}}
+    {{attribute data-navbar-no-swipe :: Keeps an item or section out of swipes.}}
+    {{attribute data-navbar-no-hover :: Keeps an item or section out of hoverNavigation.}}
+    {{attribute data-navbar-item-swipe="up down" :: Reports swipes on the item. Without a value: across the bar.}}
+    {{attribute data-navbar-double-tap="none" :: What a double tap does here: top, none, or your own word for onItemDoubleTap.}}
+    {{attribute data-navbar-row="2" :: The row of an item or section.}}
+    {{attribute data-navbar-equal :: Equal widths within a section.}}
+    {{attribute data-navbar-max-visible="3" :: How many items of a section stay out of More. Also by width: 0:2 900:none.}}
+    {{attribute data-navbar-overflow="never" :: Never goes behind More.}}
+    {{attribute data-navbar-collapsed-current :: Stands in for the current tab while its row is collapsed.}}
+    {{attribute data-navbar-backdrop="dark busy" :: On page content: what it’s like behind the bar.}}
+    {{attribute data-navbar-refract="scroll" :: On page content: what Safari and Firefox bend a copy of. Leave out scroll for fixed backdrops.}}
+  </dl></details>
+  <details class="api" id="css"><summary>CSS variables<span>{{VARIABLE_COUNT}}</span></summary><dl>
+    {{attribute --lg-nav-accent, --lg-nav-muted :: Selected and other items.}}
+    {{attribute --lg-nav-icon-accent, --lg-nav-label-accent, --lg-nav-icon-color, --lg-nav-label-color :: The same, for icons and labels apart.}}
+    {{attribute --lg-nav-surface, --lg-nav-opaque, --lg-nav-background :: The glass, its solid form, and a background of your own.}}
+    {{attribute --lg-nav-rim, --lg-nav-highlight, --lg-nav-shadow :: Edge, light and shadow.}}
+    {{attribute --lg-nav-font :: The font.}}
+    {{attribute --lg-nav-offset, --lg-nav-z :: Distance from the edge, and stacking order.}}
+    {{attribute --lg-nav-badge, --lg-nav-badge-color :: Badges.}}
+    {{attribute --lg-popover-background, --lg-popover-color, --lg-popover-radius :: Popovers and the More menu.}}
+    <div class="member"><dt>All of them</dt><dd class="names">{{VARIABLES}}</dd></div>
+  </dl></details>
+  {{rest}}
+  <details class="api" id="types"><summary>Everything it exports<span>{{TYPE_COUNT}}</span></summary><div class="exports" id="complete-api">{{TYPES}}</div></details>
+</section>
 
-    <section id="methods">
-      <h2>Methods</h2>
-      <p>The object returned by <code>mountLiquidGlassNavbar</code>:</p>
-      <div class="dd-table"><table>
-        <thead><tr><th>Method</th><th>What it does</th></tr></thead>
-        <tbody>
-          <tr><td><code>sync()</code></td><td>Re-reads the bar after you change the current tab, hide an item or switch themes.</td></tr>
-          <tr><td><code>select(item)</code></td><td>Marks a tab as current without calling <code>onSelect</code>.</td></tr>
-          <tr><td><code>setPosition(edge?)</code></td><td>Moves the bar to another edge, or back to your layout.</td></tr>
-          <tr><td><code>setLabels(visible)</code></td><td>Shows or hides all labels.</td></tr>
-          <tr><td><code>setEqualWidth(equal, overflow?)</code></td><td>Turns equal widths on or off.</td></tr>
-          <tr><td><code>setColors(colors?)</code>, <code>setBackground(value?)</code>, <code>setTransparency(percent?)</code></td><td>Change the look. Call with nothing to return to the theme.</td></tr>
-          <tr><td><code>refreshRefraction()</code></td><td>Safari only: copy the marked content again after it changed.</td></tr>
-          <tr><td><code>setItemVisibility(item, { icon, label })</code></td><td>Hides an item's icon or label.</td></tr>
-          <tr><td><code>setReorderMode(on)</code>, <code>reorder(items)</code></td><td>Drag-to-reorder, or set the order of one section.</td></tr>
-          <tr><td><code>setLayout(layout, maxRows?)</code></td><td>Changes the layout.</td></tr>
-          <tr><td><code>setOverflow(overflow?)</code></td><td>Turns More on, changes it, or turns it off.</td></tr>
-          <tr><td><code>overflowItems</code></td><td>The items currently behind More.</td></tr>
-          <tr><td><code>openOverflow({ focus })</code>, <code>closeOverflow()</code></td><td>Opens or closes More.</td></tr>
-          <tr><td><code>setBadge(item, badge)</code></td><td><code>{ count }</code>, <code>{ dot: true }</code>, <code>{ status, label }</code>, or <code>null</code>.</td></tr>
-          <tr><td><code>setCompact(on)</code>, <code>setScrollCompact(options?)</code>, <code>compact</code></td><td>Compact state and the scroll watcher.</td></tr>
-          <tr><td><code>setContrast(options?)</code>, <code>setBackdrop(signal?)</code></td><td>Contrast settings, or what's behind the bar: <code>{ tone: 'dark', busy: true }</code>.</td></tr>
-          <tr><td><code>showContextActions(nodes, { label })</code>, <code>hideContextActions()</code>, <code>contextActive</code></td><td>Swap in actions and restore the navigation.</td></tr>
-          <tr><td><code>createPopover(item, content, options)</code></td><td>A popover anchored to an item.</td></tr>
-          <tr><td><code>setAnimations(options?)</code></td><td>Turns the opt-in animations on, changes them, or turns them off.</td></tr>
-          <tr><td><code>setMagnify(options?)</code></td><td>Turns magnify on, changes it, or turns it off.</td></tr>
-          <tr><td><code>destroy()</code></td><td>Removes everything the navbar added.</td></tr>
-        </tbody>
-      </table></div>
-    </section>
-
-    <section id="types">
-      <h2>Types</h2>
-      <p>Everything below is exported for TypeScript, so your own code can use the same names as the navbar: <code>import type { NavbarLayout } from '@soheab-com/liquid-glass-navbar';</code></p>
-      <div class="dd-table"><table>
-        <thead><tr><th>Type</th><th>Values or shape</th></tr></thead>
-        <tbody>
-          <tr id="type-NavbarItem"><td><code>NavbarItem</code></td><td><code>HTMLButtonElement | HTMLAnchorElement</code></td></tr>
-          <tr id="type-NavbarPosition"><td><code>NavbarPosition</code></td><td><code>'top' | 'bottom' | 'left' | 'right'</code></td></tr>
-          <tr id="type-NavbarLayout"><td><code>NavbarLayout</code></td><td><code>'row' | 'wrap' | 'rows'</code></td></tr>
-          <tr id="type-EqualWidthOverflow"><td><code>EqualWidthOverflow</code></td><td><code>'natural' | 'truncate' | 'grow'</code></td></tr>
-          <tr id="type-NavbarOverflowStyle"><td><code>NavbarOverflowStyle</code></td><td><code>'menu' | 'expand'</code></td></tr>
-          <tr id="type-NavbarOverflowSurface"><td><code>NavbarOverflowSurface</code></td><td><code>'shared' | 'individual'</code></td></tr>
-          <tr id="type-NavbarOverflowTrigger"><td><code>NavbarOverflowTrigger</code></td><td><code>'more' | 'dots'</code></td></tr>
-          <tr id="type-NavbarOverflowOptions"><td><code>NavbarOverflowOptions</code></td><td><code>{ style, trigger, surface, label, icon, maxVisible, boundary, closeOnScroll }</code></td></tr>
-          <tr id="type-NavbarColors"><td><code>NavbarColors</code></td><td><code>{ selected, unselected, selectedIcon, selectedLabel, unselectedIcon, unselectedLabel }</code></td></tr>
-          <tr id="type-ItemVisibility"><td><code>ItemVisibility</code></td><td><code>{ icon, label }</code></td></tr>
-          <tr id="type-NavbarBadge"><td><code>NavbarBadge</code></td><td><code>{ count, max, label } | { dot: true, label } | { status, label }</code></td></tr>
-          <tr id="type-NavbarBadgeStatus"><td><code>NavbarBadgeStatus</code></td><td><code>'info' | 'success' | 'warning' | 'error'</code></td></tr>
-          <tr id="type-NavbarAnimations"><td><code>NavbarAnimations</code></td><td><code>{ reflow, popovers, tap, badges }</code></td></tr>
-          <tr id="type-Spring"><td><code>Spring</code>, <code>SpringOptions</code></td><td>What <code>createSpring(initial, onUpdate, { response, dampingRatio, precision, onRest })</code> takes and returns: <code>to()</code>, <code>set()</code>, <code>stop()</code>, <code>value</code>.</td></tr>
-          <tr id="type-NavbarMagnifyOptions"><td><code>NavbarMagnifyOptions</code></td><td><code>{ scale, lift, range }</code></td></tr>
-          <tr id="type-ScrollCompactOptions"><td><code>ScrollCompactOptions</code>, <code>ScrollSource</code></td><td><code>{ source, threshold }</code>; <code>Window | HTMLElement</code></td></tr>
-          <tr id="type-ContrastOptions"><td><code>ContrastOptions</code></td><td><code>{ regions, adaptiveTint }</code></td></tr>
-          <tr id="type-BackdropSignal"><td><code>BackdropSignal</code>, <code>BackdropTone</code></td><td><code>{ tone, busy }</code>; <code>'light' | 'dark'</code></td></tr>
-          <tr id="type-ContextActionsOptions"><td><code>ContextActionsOptions</code></td><td><code>{ label, placement, back, onBack, className, look }</code></td></tr>
-          <tr id="type-NavbarContextPlacement"><td><code>NavbarContextPlacement</code></td><td><code>'replace' | 'start' | 'end' | HTMLElement</code></td></tr>
-          <tr id="type-NavbarBackItem"><td><code>NavbarBackItem</code>, <code>NavbarContextLook</code></td><td><code>{ label, icon }</code>; <code>{ colors, background, transparency }</code></td></tr>
-          <tr id="type-AnchoredPopoverOptions"><td><code>AnchoredPopoverOptions</code>, <code>AnchoredPopover</code></td><td>Options and the object returned by <code>createAnchoredPopover()</code> and <code>createPopover()</code>.</td></tr>
-          <tr id="type-PopoverPlacement"><td><code>PopoverPlacement</code>, <code>PopoverCloseReason</code></td><td><code>'auto' | 'above' | 'below'</code>; <code>'escape' | 'outside' | 'scroll' | 'selection' | 'trigger' | 'api'</code></td></tr>
-          <tr id="type-LiquidGlassNavbarOptions"><td><code>LiquidGlassNavbarOptions</code>, <code>LiquidGlassNavbar</code></td><td>Everything <code>mountLiquidGlassNavbar()</code> takes, and the object it returns.</td></tr>
-        </tbody>
-      </table></div>
-    </section>
-
-    <section id="attributes">
-      <h2>HTML attributes</h2>
-      <div class="dd-table"><table>
-        <thead><tr><th>Attribute</th><th>On</th><th>Meaning</th></tr></thead>
-        <tbody>
-          <tr><td><code>data-navbar-icon</code>, <code>data-navbar-label</code></td><td>inside an item</td><td>The item's icon and label.</td></tr>
-          <tr><td><code>aria-current="page"</code></td><td>item</td><td>The current tab.</td></tr>
-          <tr><td><code>data-navbar-action</code></td><td>item</td><td>An action rather than a tab.</td></tr>
-          <tr><td><code>data-navbar-section</code></td><td>group</td><td>A separate pill.</td></tr>
-          <tr><td><code>data-navbar-hide-icon</code>, <code>data-navbar-hide-label</code></td><td>item</td><td>Hide the icon or label.</td></tr>
-          <tr><td><code>data-navbar-no-swipe</code></td><td>item or section</td><td>Leave it out of swipes.</td></tr>
-          <tr><td><code>data-navbar-item-swipe</code>, <code>data-navbar-item-swipe="up"</code></td><td>item</td><td>Report swipes that start on it to <code>onItemSwipe</code>: across the bar with no value, or the listed directions (<code>"up"</code>, <code>"left right"</code>, …).</td></tr>
-          <tr><td><code>data-navbar-row="n"</code></td><td>item or section</td><td>Put it on row <em>n</em>.</td></tr>
-          <tr><td><code>data-navbar-overflow="never"</code></td><td>item</td><td>Never move it into More.</td></tr>
-          <tr><td><code>data-navbar-backdrop="dark busy"</code></td><td>page content</td><td>What the content behind the bar looks like.</td></tr>
-          <tr><td><code>data-navbar-refract</code>, <code>data-navbar-refract="scroll"</code></td><td>page content</td><td>Content Safari's glass bends a copy of: a fixed backdrop, or content that scrolls.</td></tr>
-        </tbody>
-      </table></div>
-    </section>
-
-    <section id="css">
-      <h2>CSS variables</h2>
-      <p>Set these on the <code>&lt;nav&gt;</code>.</p>
-      <div class="dd-table"><table>
-        <thead><tr><th>Variable</th><th>What it controls</th></tr></thead>
-        <tbody>
-          <tr><td><code>--lg-nav-accent</code>, <code>--lg-nav-muted</code></td><td>Selected and unselected color.</td></tr>
-          <tr><td><code>--lg-nav-icon-accent</code>, <code>--lg-nav-label-accent</code>, <code>--lg-nav-icon-color</code>, <code>--lg-nav-label-color</code></td><td>Separate icon and label colors.</td></tr>
-          <tr><td><code>--lg-nav-surface</code>, <code>--lg-nav-opaque</code>, <code>--lg-nav-background</code></td><td>Glass tint, the solid fallback, and a custom background.</td></tr>
-          <tr><td><code>--lg-nav-rim</code>, <code>--lg-nav-highlight</code>, <code>--lg-nav-shadow</code></td><td>Edge, inner highlight and shadow.</td></tr>
-          <tr><td><code>--lg-nav-font</code></td><td>Font family.</td></tr>
-          <tr><td><code>--lg-nav-offset</code>, <code>--lg-nav-z</code></td><td>Distance from the edge and stacking order of a pinned bar.</td></tr>
-          <tr><td><code>--lg-nav-wrap-radius</code></td><td>Corner radius of a wrapped multi-row bar.</td></tr>
-          <tr><td><code>--lg-nav-on-dark-color</code>, <code>--lg-nav-on-dark-accent</code>, <code>--lg-nav-on-light-color</code></td><td>Foreground over dark or light content with <code>contrast</code>.</td></tr>
-          <tr><td><code>--lg-nav-badge</code>, <code>--lg-nav-badge-color</code>, <code>--lg-nav-badge-info</code>, <code>--lg-nav-badge-success</code>, <code>--lg-nav-badge-warning</code></td><td>Badge colors.</td></tr>
-          <tr><td><code>--lg-popover-background</code>, <code>--lg-popover-color</code>, <code>--lg-popover-radius</code>, <code>--lg-popover-z</code></td><td>Popover look.</td></tr>
-        </tbody>
-      </table></div>
-    </section>
-
-    <section id="accessibility">
-      <h2>Accessibility and motion</h2>
-      <ul>
-        <li>Items are your own buttons and links, so they keep their roles, focus order and keyboard behavior. Labels become accessible names automatically.</li>
-        <li>The current tab is <code>aria-current="page"</code>. More and popover triggers carry <code>aria-expanded</code> and <code>aria-controls</code>.</li>
-        <li>Focus moves into a popover opened from the keyboard and returns to its trigger on Escape. Focus stays on items when they move between the bar and More.</li>
-        <li>Moving parts use springs, so interrupting them turns them around smoothly. With Reduce Motion they jump to the end, and magnify and the opt-in animations are off.</li>
-        <li>With Reduce Transparency the default glass becomes solid. An explicit <code>transparency</code> takes precedence.</li>
-      </ul>
-    </section>
-
-    <section id="browsers">
-      <h2>Browser support</h2>
-      <p>The navbar is built and tested in Chromium. Rim refraction of the live page is Chromium only; Safari and other browsers show the same glass with live blur and tint.</p>
-    </section>
-{{PACKAGE_API}}
-{{CHANGELOG}}
-  </main>
+<footer><p>Open source under the MPL-2.0. <a href="changelog/">Changelog</a> · <a href="llms.txt">Docs for AI tools</a></p><p>An independent take on the look, not affiliated with Apple.</p></footer>
+</main>
 </div>
 </body>
 </html>
