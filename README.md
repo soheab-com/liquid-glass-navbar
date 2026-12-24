@@ -17,11 +17,7 @@ A glass tab bar for the web, in the style of iOS. You write the buttons, it adds
 
 ## Install
 
-```sh
-npm install @soheab-com/liquid-glass-navbar
-```
-
-Or install a tagged version straight from GitHub:
+The package isn't on npm. Install a tagged version straight from GitHub:
 
 ```sh
 npm install 'git+https://github.com/soheab-com/liquid-glass-navbar.git#v1.1.0'
