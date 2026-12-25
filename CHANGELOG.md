@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-25
+
 ### Added
 
+- `refractionArea: 'rim'`: in Safari and Firefox only the edge of the glass shows a bent copy, and the middle keeps the browser's blur of the live page. For content that scrolls, such as a photo grid.
+- `refractionCopy` makes your own light copy of each element from `refractionSources`, and `refreshRefraction({ keep: true })` keeps the copies that are still under the bar.
 - `glass.frostedRim`: the bent rim is as blurry as the middle in Safari and Firefox, as it is in Chromium.
 
 ## [1.2.0] - 2026-12-24
@@ -352,7 +356,8 @@ All new behavior is opt-in; the single-row bar is unchanged by default.
 - Colors come from CSS variables (`--lg-nav-accent`, `--lg-nav-muted`, `--lg-nav-surface` and friends), with light and dark looks in the examples.
 - Respects Reduce Motion and Reduce Transparency.
 
-[Unreleased]: https://github.com/soheab-com/liquid-glass-navbar/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/soheab-com/liquid-glass-navbar/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/soheab-com/liquid-glass-navbar/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/soheab-com/liquid-glass-navbar/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/soheab-com/liquid-glass-navbar/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/soheab-com/liquid-glass-navbar/compare/v1.0.1...v1.0.2
