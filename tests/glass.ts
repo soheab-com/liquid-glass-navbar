@@ -8,5 +8,5 @@ backdrop.innerHTML = Array.from(
     `<p>${index % 2 ? 'Liquid glass bends what is behind it.' : 'Stripes, gradients and text show the refraction.'}</p>`,
 ).join('');
 const bar = mountLiquidGlassNavbar(document.querySelector('#nav')!, { position: 'bottom', animations: true });
-Object.assign(window, { bar });
+Object.assign(window, { bar, mountLiquidGlassNavbar });
 document.documentElement.dataset.ready = 'true';

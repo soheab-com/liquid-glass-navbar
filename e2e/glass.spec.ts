@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import type { mountLiquidGlassNavbar as mount } from '../src/index.js';
 
 // Blink bends the live backdrop; WebKit and Gecko bend a copy of the elements marked data-navbar-refract.
 test('each engine gets refraction over a marked backdrop', async ({ page, browserName }) => {
@@ -24,4 +25,59 @@ test('without a marked backdrop, copy-mode engines keep frosted glass', async ({
   await page.waitForTimeout(300);
   const filter = await page.locator('#nav').evaluate((nav) => getComputedStyle(nav).backdropFilter);
   expect(filter).toMatch(/blur\((?!0px)[\d.]+px\)/);
+});
+
+test('a rim over a list that scrolls keeps its copies in place, and keeps the ones it has', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'chromium', 'Blink bends the live backdrop and needs no copies.');
+  await page.goto('/tests/glass-plain.html');
+  await page.waitForFunction(() => document.documentElement.dataset.ready === 'true');
+  await page.evaluate(async () => {
+    const list = document.createElement('div');
+    list.style.cssText = 'position: relative; z-index: -1';
+    list.innerHTML = Array.from({ length: 80 }, (_, i) => `<p style="height: 40px; margin: 0">Row ${i}</p>`).join('');
+    document.body.append(list);
+    const nav = document.createElement('nav');
+    nav.id = 'rim';
+    nav.innerHTML = '<button type="button" aria-current="page"><span data-navbar-label>Home</span></button>';
+    document.body.append(nav);
+    const { mountLiquidGlassNavbar } = window as unknown as { mountLiquidGlassNavbar: typeof mount };
+    const bar = mountLiquidGlassNavbar(nav, {
+      position: 'bottom',
+      refractionArea: 'rim',
+      refractionSources: () =>
+        [...list.children].filter((row) => {
+          const { top, bottom } = row.getBoundingClientRect();
+          const box = nav.getBoundingClientRect();
+          return bottom > box.top - 60 && top < box.bottom + 60;
+        }),
+      refractionCopy: (row) => Object.assign(document.createElement('span'), { textContent: row.textContent }),
+    });
+    Object.assign(window, { bar });
+  });
+  const copy = page.locator('#rim .lg-navbar__refraction-copy');
+  await expect.poll(() => copy.evaluate((element) => element.style.mask || element.style.webkitMask)).toContain('url(');
+  await expect(copy).toHaveCSS('visibility', 'visible');
+  // The middle is still the browser's own blur.
+  expect(await page.locator('#rim').evaluate((nav) => getComputedStyle(nav).backdropFilter)).toMatch(
+    /blur\((?!0px)[\d.]+px\)/,
+  );
+  const result = await page.evaluate(async () => {
+    const copies = () => [...document.querySelectorAll('#rim .lg-navbar__refraction-frame > *')];
+    const before = copies();
+    scrollBy(0, 40);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    (window as unknown as { bar: { refreshRefraction(options: object): void } }).bar.refreshRefraction({ keep: true });
+    const rows = [...document.querySelectorAll('p')];
+    const off = copies().map((copied) => {
+      const row = rows.find(({ textContent }) => textContent === copied.textContent)!;
+      return Math.abs(row.getBoundingClientRect().top - copied.getBoundingClientRect().top);
+    });
+    return { kept: copies().filter((copied) => before.includes(copied)).length, all: before.length, off };
+  });
+  expect(result.kept).toBeGreaterThanOrEqual(result.all - 2);
+  expect(result.kept).toBeGreaterThan(0);
+  expect(Math.max(...result.off)).toBeLessThan(1);
 });

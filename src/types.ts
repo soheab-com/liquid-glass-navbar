@@ -260,6 +260,13 @@ export interface LiquidGlassNavbarOptions {
    */
   refractionSources?: RefractionSources | false;
   /**
+   * Safari only: how much of the glass shows that copy. `all` (the default) suits a fixed backdrop. `rim` bends a copy at
+   * the edge of the glass and leaves the middle to the browser's own blur of the live page, for content that scrolls.
+   */
+  refractionArea?: 'all' | 'rim';
+  /** Safari only: makes the copy of one of the `refractionSources`, when a plain clone is too heavy or needs its parents' styles. */
+  refractionCopy?: (source: Element) => HTMLElement;
+  /**
    * How much work the glass may do, read when the bar mounts. `reduced` bends the backdrop in one pass instead of
    * three (no colour fringe at the rim), leaves out the reflections and the blur inside a dragged lens, and checks what's behind the bar
    * less often while scrolling. `auto`, the default, reduces it on devices that report 2 GB of memory or less.
@@ -357,8 +364,11 @@ export interface LiquidGlassNavbar {
   setEqualWidth(equal: boolean, overflow?: EqualWidthOverflow): void;
   setBackground(background?: string): void;
   setTransparency(percentage?: number): void;
-  /** Safari only: copy the `refractionSources` again after their content changed. */
-  refreshRefraction(): void;
+  /**
+   * Safari only: copy the `refractionSources` again after their content changed. With `keep`, sources that were copied
+   * before keep their copy, so this is cheap enough for a list that adds and drops items while it scrolls.
+   */
+  refreshRefraction(options?: { keep?: boolean }): void;
   setColors(colors?: NavbarColors): void;
   refreshColors(): void;
   /** Change the lens appearance. Omit options to use the stylesheet defaults. */

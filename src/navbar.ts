@@ -84,7 +84,10 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
   nav.classList.toggle('lg-navbar--own-blur', mode !== 'backdrop');
   const refraction =
     mode && (mode !== 'copy' || options.refractionSources !== false)
-      ? mountRefraction(nav, mode, options.refractionSources || undefined, reducedQuality)
+      ? mountRefraction(nav, mode, options.refractionSources || undefined, reducedQuality, {
+          rimOnly: options.refractionArea === 'rim',
+          copyOf: options.refractionCopy,
+        })
       : undefined;
   const rims = createRims();
   const tint = createBackdropTint(nav, disposer, refraction);
@@ -3171,7 +3174,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     setEqualWidth,
     setBackground,
     setTransparency: tint.setTransparency,
-    refreshRefraction: () => refraction?.refreshSources(),
+    refreshRefraction: ({ keep = false } = {}) => refraction?.refreshSources(keep),
     setColors,
     refreshColors,
     setLens,

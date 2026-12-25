@@ -183,14 +183,17 @@ function rimMap(width: number, height: number, corner: number, kind: RimKind): s
   return url;
 }
 
-function drawRimMap(width: number, height: number, corner: number, kind: RimKind): string | null {
+const drawRimMap = (width: number, height: number, corner: number, kind: RimKind): string | null =>
+  drawPixels(width, height, rimPixels(width, height, corner, kind));
+
+function drawPixels(width: number, height: number, pixels: Uint8ClampedArray): string | null {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d');
   if (!context) return null;
   const image = context.createImageData(width, height);
-  image.data.set(rimPixels(width, height, corner, kind));
+  image.data.set(pixels);
   context.putImageData(image, 0, 0);
   return canvas.toDataURL();
 }
@@ -324,11 +327,39 @@ export function refractionMode(): RefractionMode | undefined {
 /** Elements whose look the glass bends in copy mode. */
 export type RefractionSources = string | (() => Iterable<Element>);
 
+/**
+ * @internal How much of the bent copy shows at each pixel, as RGBA with only the alpha used: all of it at the edge of
+ * the glass, none past the part of the rim that bends.
+ */
+export function ringPixels(width: number, height: number, corner: number): Uint8ClampedArray {
+  const data = new Uint8ClampedArray(width * height * 4);
+  const radius = Math.max(4, Math.min(corner, width / 2, height / 2));
+  const { rim } = rimShape(radius, 'fold');
+  for (let y = 0; y < height; y++) {
+    const ny = Math.max(0, Math.abs(y + 0.5 - height / 2) - (height / 2 - radius));
+    for (let x = 0; x < width; x++) {
+      const nx = Math.max(0, Math.abs(x + 0.5 - width / 2) - (width / 2 - radius));
+      const inward = (radius - Math.hypot(nx, ny)) / rim;
+      const shown = Math.min(1, Math.max(0, (0.75 - inward) / 0.4));
+      data[(y * width + x) * 4 + 3] = Math.round(255 * shown * shown * (3 - 2 * shown));
+    }
+  }
+  return data;
+}
+
+export interface CopyOptions {
+  /** Bend a copy at the rim only, and leave the middle to the browser's own blur of the live page. */
+  rimOnly?: boolean | undefined;
+  /** Makes the copy of a source, when a plain clone won't do. */
+  copyOf?: ((source: Element) => HTMLElement) | undefined;
+}
+
 export function mountRefraction(
   nav: HTMLElement,
   mode: RefractionMode,
   chosen?: RefractionSources,
   reducedQuality = false,
+  { rimOnly = false, copyOf }: CopyOptions = {},
 ) {
   const sources = chosen ?? '[data-navbar-refract]';
   const assets = svgElement('svg', { 'aria-hidden': 'true', class: 'lg-navbar__refraction-assets' });
@@ -372,6 +403,8 @@ export function mountRefraction(
       layer.copy = document.createElement('span');
       layer.copy.className = 'lg-navbar__refraction-copy';
       layer.copy.setAttribute('aria-hidden', 'true');
+      // Unbent and not in its place yet, it must not be seen.
+      layer.copy.style.visibility = 'hidden';
       // The outer box clips to the glass shape, the middle one carries the bend, and the inner one clips the copies.
       // Safari sizes a bounding-box filter to everything inside the filtered element, clipped or not, so the
       // clipping has to happen below it or a tall copy stretches the bend into a zoom.
@@ -429,9 +462,22 @@ export function mountRefraction(
   }
   const clones = new Map<HTMLElement, CopiedSources>();
 
-  function fillCopy(copy: HTMLElement): void {
+  function fillCopy(copy: HTMLElement, keep = false): void {
     const pairs: [Element, HTMLElement][] = [];
+    const known = new Map(keep ? clones.get(copy)?.pairs : undefined);
     for (const source of sourceElements()) {
+      const kept = known.get(source);
+      if (kept) {
+        pairs.push([source, kept]);
+        known.delete(source);
+        continue;
+      }
+      if (copyOf) {
+        const made = copyOf(source);
+        made.inert = true;
+        pairs.push([source, made]);
+        continue;
+      }
       const clone = source.cloneNode(true) as HTMLElement;
       clone.removeAttribute('id');
       for (const element of clone.querySelectorAll('[id]')) element.removeAttribute('id');
@@ -441,7 +487,11 @@ export function mountRefraction(
       if (!opaque(getComputedStyle(source).backgroundColor)) clone.style.backgroundColor = backgroundBehind(source);
       pairs.push([source, clone]);
     }
-    frameOf(copy).replaceChildren(...pairs.map(([, clone]) => clone));
+    if (keep) {
+      // Moving a copy that stays would make the browser load its pictures again.
+      for (const clone of known.values()) clone.remove();
+      for (const [, clone] of pairs) if (clone.parentNode !== frameOf(copy)) frameOf(copy).append(clone);
+    } else frameOf(copy).replaceChildren(...pairs.map(([, clone]) => clone));
     clones.set(copy, { pairs, placed: '' });
   }
 
@@ -457,11 +507,12 @@ export function mountRefraction(
     for (const [target, layer] of layers) {
       const copied = layer.copy && clones.get(layer.copy);
       if (!copied?.pairs.length) continue;
-      const box = target.getBoundingClientRect();
+      // The copy sits a little inside the glass, so the rim stays visible.
+      const box = (copyOf && layer.copy ? layer.copy : target).getBoundingClientRect();
       if (!onScreen(box)) continue;
       const places = copied.pairs.map(([source]) => {
         const rect = source.getBoundingClientRect();
-        const first = source.firstElementChild?.getBoundingClientRect();
+        const first = copyOf ? undefined : source.firstElementChild?.getBoundingClientRect();
         return { rect, first, x: rect.left - box.left, y: rect.top - box.top };
       });
       // A fixed backdrop under a fixed bar never moves relative to it, however far the page scrolls. Leave the copy
@@ -492,7 +543,7 @@ export function mountRefraction(
         style.translate = `${x}px ${y}px`;
         // The copy is its own formatting context, so a child margin that collapsed through the source's edge on the
         // page stays inside the copy and shifts its content. Line the first child up again to undo that.
-        const got = clone.firstElementChild?.getBoundingClientRect();
+        const got = first && clone.firstElementChild?.getBoundingClientRect();
         if (!first || !got) return;
         const dx = first.left - got.left;
         const dy = first.top - got.top;
@@ -545,6 +596,12 @@ export function mountRefraction(
     Object.assign(layer, { width, height, radius, clear, stretched: false });
     const { scale } = rimShape(radius, kind);
     if (layer.copy) {
+      const ring = rimOnly && drawPixels(width, height, ringPixels(width, height, radius));
+      if (ring) {
+        const mask = `url(${ring}) 0 0 / 100% 100% no-repeat`;
+        layer.copy.style.setProperty('-webkit-mask', mask);
+        layer.copy.style.setProperty('mask', mask);
+      }
       void buildCopyFilter(layer, map, width, height, scale * bending);
       return;
     }
@@ -600,7 +657,8 @@ export function mountRefraction(
           `url(#${layer.mirror.id}) blur(10px) saturate(1.15) brightness(1.25)`,
         );
       // Safari drops the bend when any other filter joins it, so the copy stays sharp.
-      target.style.setProperty(blurProperty, layer.copy ? '0px' : DIFFUSION);
+      if (layer.copy && rimOnly) target.style.removeProperty(blurProperty);
+      else target.style.setProperty(blurProperty, layer.copy ? '0px' : DIFFUSION);
     }
   }
 
@@ -917,6 +975,8 @@ export function mountRefraction(
     layer.filter.after(layer.twin);
     const apply = () => pointLens(layer);
     apply();
+    align();
+    layer.copy.style.removeProperty('visibility');
     // WebKit doesn't repaint when the map finishes loading inside the filter; point at it again once it has.
     setTimeout(apply, 60);
     setTimeout(apply, 250);
@@ -964,8 +1024,9 @@ export function mountRefraction(
       schedule();
     },
     /** Copy the source elements again, after their content changed. */
-    refreshSources(): void {
-      for (const layer of layers.values()) if (layer.copy) fillCopy(layer.copy);
+    refreshSources(keep = false): void {
+      for (const layer of layers.values()) if (layer.copy) fillCopy(layer.copy, keep);
+      if (keep) align();
       // Sources appearing or disappearing switch between bent and frosted glass.
       schedule();
     },

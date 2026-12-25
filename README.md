@@ -339,6 +339,8 @@ For a page with many bars, or one aimed at older phones, pass `quality: 'reduced
 
 Every engine gets the same layout, lens, gestures and overflow. Only how the glass bends what's behind it differs: Safari and Firefox can't apply SVG filters to a backdrop, so they bend a copy of the backdrop elements you mark. Without marked elements they show frosted glass with blur, saturation and a rim highlight. Reduce Transparency turns the bending off everywhere. The end-to-end tests run in Chromium, Firefox and WebKit.
 
+For content that scrolls, such as a photo grid, set `refractionArea: 'rim'`: only the edge of the glass shows a bent copy, and the middle keeps the browser's blur of the live page, so a copy that trails a little hardly shows. Return the elements under the bar from `refractionSources`, make a light copy of each in `refractionCopy`, and call `refreshRefraction({ keep: true })` when others scroll under the bar.
+
 ## Code map
 
 - [Local API index](docs/api.md) — integration, public types, and instance methods. The hosted docs also have a [plain-text index](https://soheab.com/liquid-glass-navbar/docs/llms.txt).

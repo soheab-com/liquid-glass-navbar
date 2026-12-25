@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type RimKind, rimBend, rimPixels, rimShape } from '../src/refraction.js';
+import { type RimKind, rimBend, rimPixels, rimShape, ringPixels } from '../src/refraction.js';
 
 const pixel = (data: Uint8ClampedArray, width: number, x: number, y: number) => {
   const index = (y * width + x) * 4;
@@ -139,5 +139,22 @@ describe('rimPixels', () => {
   });
   it('is deterministic for the same input', () => {
     expect(rimPixels(64, 32, 16, 'clear')).toEqual(rimPixels(64, 32, 16, 'clear'));
+  });
+});
+
+describe('ringPixels', () => {
+  const [width, height] = [120, 56];
+  const pixels = ringPixels(width, height, 28);
+  const shown = (x: number, y: number) => pixels[(y * width + x) * 4 + 3];
+
+  it('shows the copy at the edge and nothing of it in the middle', () => {
+    expect(shown(60, 0)).toBe(255);
+    expect(shown(0, 28)).toBe(255);
+    expect(shown(60, 28)).toBe(0);
+  });
+
+  it('is the same on all sides', () => {
+    expect(shown(60, 9)).toBe(shown(60, height - 10));
+    expect(shown(9, 28)).toBe(shown(width - 10, 28));
   });
 });
