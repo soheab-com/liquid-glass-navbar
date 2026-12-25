@@ -14,7 +14,7 @@ test('each engine gets refraction over a marked backdrop', async ({ page, browse
     const lens = page.locator('#nav .lg-navbar__refraction-copy .lg-navbar__refraction-lens');
     await expect(lens).toHaveCount(1);
     await expect.poll(() => lens.evaluate((element) => (element as HTMLElement).style.filter)).toContain('url(');
-    expect(await page.locator('#nav .lg-navbar__refraction-frame > *').count()).toBeGreaterThan(0);
+    expect(await page.locator('#nav .lg-navbar__refraction-frost > *').count()).toBeGreaterThan(0);
   }
 });
 
@@ -64,8 +64,17 @@ test('a rim over a list that scrolls keeps its copies in place, and keeps the on
   expect(await page.locator('#rim').evaluate((nav) => getComputedStyle(nav).backdropFilter)).toMatch(
     /blur\((?!0px)[\d.]+px\)/,
   );
+  const frost = page.locator('#rim .lg-navbar__refraction-frost');
+  await expect(frost).toHaveCSS('filter', 'none');
+  const setGlass = (glass: object) =>
+    page.evaluate((glass) => (window as unknown as { bar: ReturnType<typeof mount> }).bar.setGlass(glass), glass);
+  await setGlass({ blur: 10, frostedRim: true });
+  await expect(frost).toHaveCSS('filter', /blur\(10px\)/);
+  await expect(copy.locator('.lg-navbar__refraction-lens')).toHaveCSS('filter', /url\(/);
+  await setGlass({});
+  await expect(frost).toHaveCSS('filter', 'none');
   const result = await page.evaluate(async () => {
-    const copies = () => [...document.querySelectorAll('#rim .lg-navbar__refraction-frame > *')];
+    const copies = () => [...document.querySelectorAll('#rim .lg-navbar__refraction-frost > *')];
     const before = copies();
     scrollBy(0, 40);
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));

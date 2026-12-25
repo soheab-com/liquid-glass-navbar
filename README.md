@@ -295,7 +295,8 @@ navbar.setGlass({ style: 'tinted', lightAngle: -35 }); // options you leave out 
 | Option | Range | Default | What it does |
 | --- | --- | --- | --- |
 | `style` | `'clear'`, `'regular'`, `'tinted'` | `'regular'` | The tint and blur together. An explicit `transparency` sets the tint instead. |
-| `blur` | 0 to 60 px | per style | How much the glass blurs what's behind it. Safari and Firefox keep a bent copy sharp and ignore it there. |
+| `blur` | 0 to 60 px | per style | How much the glass blurs what's behind it. Safari and Firefox keep a bent copy sharp and ignore it there, unless `frostedRim` is on. |
+| `frostedRim` | boolean | `false` | Blurs the bent rim as much as the middle in Safari and Firefox too, so the glass is one even piece. |
 | `bend` | 0 to 2 | 1 | How strongly the rim bends the backdrop. |
 | `dispersion` | 0 to 4 | 1 | The colour fringe along the rim. Chromium only. |
 | `reflection` | 0 to 1 | 1 | Light from around the glass in its rim. |

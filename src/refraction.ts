@@ -406,12 +406,16 @@ export function mountRefraction(
       // Unbent and not in its place yet, it must not be seen.
       layer.copy.style.visibility = 'hidden';
       // The outer box clips to the glass shape, the middle one carries the bend, and the inner one clips the copies.
+      // With `frostedRim` the one inside that blurs them, before the bend.
       // Safari sizes a bounding-box filter to everything inside the filtered element, clipped or not, so the
       // clipping has to happen below it or a tall copy stretches the bend into a zoom.
       const lens = document.createElement('span');
       lens.className = 'lg-navbar__refraction-lens';
       const frame = document.createElement('span');
       frame.className = 'lg-navbar__refraction-frame';
+      const frost = document.createElement('span');
+      frost.className = 'lg-navbar__refraction-frost';
+      frame.append(frost);
       lens.append(frame);
       layer.copy.append(lens);
       target.prepend(layer.copy);
@@ -453,7 +457,7 @@ export function mountRefraction(
   }
 
   const lensOf = (copy: HTMLElement) => copy.firstElementChild as HTMLElement;
-  const frameOf = (copy: HTMLElement) => lensOf(copy).firstElementChild as HTMLElement;
+  const frameOf = (copy: HTMLElement) => lensOf(copy).firstElementChild!.firstElementChild as HTMLElement;
 
   function pointLens(layer: RefractionLayer): void {
     if (!layer.copy || !layer.version) return;

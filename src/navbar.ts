@@ -2329,6 +2329,7 @@ export function mountLiquidGlassNavbar(nav: HTMLElement, options: LiquidGlassNav
     if (glass.lightAngle !== undefined && !Number.isFinite(glass.lightAngle))
       throw new RangeError('Glass lightAngle must be a finite number.');
     for (const style of ['clear', 'tinted']) nav.classList.toggle(`lg-navbar--glass-${style}`, glass.style === style);
+    nav.classList.toggle('lg-navbar--frosted-rim', glass.frostedRim === true);
     const values = [
       // The stylesheet multiplies the blur by the tint; undo that, so it comes out as asked.
       glass.blur === undefined ? '' : `calc(${glass.blur}px / var(--lg-nav-tint, .4))`,

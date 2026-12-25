@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `glass.frostedRim`: the bent rim is as blurry as the middle in Safari and Firefox, as it is in Chromium.
+
 ## [1.2.0] - 2026-12-24
 
 ### Added

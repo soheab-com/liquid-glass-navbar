@@ -161,6 +161,11 @@ export interface NavbarGlassOptions {
   style?: 'clear' | 'regular' | 'tinted';
   /** How much the glass blurs what's behind it, in px. The styles use about 0.6, 2 and 10. */
   blur?: number;
+  /**
+   * Blur the bent rim as much as the middle, so the glass is one even piece. Chromium does so anyway; Safari and Firefox
+   * show a sharp rim otherwise. Default false.
+   */
+  frostedRim?: boolean;
   /** How strongly the rim bends the backdrop, as a share of the usual bend: 0 is flat, 1 the default, up to 2. */
   bend?: number;
   /** How much the rim splits colours, as a share of the usual amount: 0 is none, 1 the default, up to 4. Chromium only. */
